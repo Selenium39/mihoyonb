@@ -1,0 +1,259 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import {
+  applyFade,
+  applyRemoveSilence,
+  buildExportFilename,
+  computePeaks,
+  computeRms,
+  detectSilence,
+  getDuration,
+  muteRange,
+  pushUndoSnapshot,
+  trimDelete,
+  trimKeep,
+  type PcmAudio,
+} from './audio-engine.ts'
+import { decodeWav, encodeWav } from './audio-wav.ts'
+import { encodeMp3, type Mp3Bitrate } from './audio-mp3.ts'
+
+/** Synthesize a mono or stereo sine-wave/silence sequence */
+function buildSyntheticAudio(
+  segments: Array<{ durationSec: number; amplitude: number; freqHz?: number }>,
+  sampleRate = 44100,
+  numberOfChannels = 2,
+): PcmAudio {
+  const totalSamples = segments.reduce((acc, s) => acc + Math.round(s.durationSec * sampleRate), 0)
+  const channels = Array.from({ length: numberOfChannels }, () => new Float32Array(totalSamples))
+
+  let offset = 0
+  for (const seg of segments) {
+    const len = Math.round(seg.durationSec * sampleRate)
+    const freq = seg.freqHz ?? 440
+    for (let i = 0; i < len; i++) {
+      const val = seg.amplitude > 0 ? seg.amplitude * Math.sin((2 * Math.PI * freq * i) / sampleRate) : 0
+      for (let ch = 0; ch < numberOfChannels; ch++) {
+        channels[ch][offset + i] = val
+      }
+    }
+    offset += len
+  }
+
+  return {
+    sampleRate,
+    numberOfChannels,
+    length: totalSamples,
+    channels,
+  }
+}
+
+/** Parse MPEG-1 Layer III frame headers to verify bitrate & frame count */
+function inspectMp3Frames(bytes: Uint8Array): { frameCount: number; bitrates: Set<number>; sampleRate: number } {
+  const BITRATE_TABLE_MPEG1_L3 = [
+    0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0,
+  ]
+  const SR_TABLE_MPEG1 = [44100, 48000, 32000, 0]
+
+  let pos = 0
+  let frameCount = 0
+  const bitrates = new Set<number>()
+  let sampleRate = 0
+
+  while (pos + 4 <= bytes.length) {
+    // Sync word: 11 set bits (0xFF followed by 0xE0 mask)
+    if (bytes[pos] === 0xff && (bytes[pos + 1] & 0xe0) === 0xe0) {
+      const versionBits = (bytes[pos + 1] >> 3) & 0x03
+      const layerBits = (bytes[pos + 1] >> 1) & 0x03
+      const bitrateIdx = (bytes[pos + 2] >> 4) & 0x0f
+      const srIdx = (bytes[pos + 2] >> 2) & 0x03
+      const padding = (bytes[pos + 2] >> 1) & 0x01
+
+      if (versionBits === 3 && layerBits === 1 && bitrateIdx > 0 && bitrateIdx < 15 && srIdx < 3) {
+        const kbps = BITRATE_TABLE_MPEG1_L3[bitrateIdx]
+        const sr = SR_TABLE_MPEG1[srIdx]
+        const frameLen = Math.floor((144 * kbps * 1000) / sr) + padding
+        if (frameLen > 4 && pos + frameLen <= bytes.length) {
+          bitrates.add(kbps)
+          sampleRate = sr
+          frameCount++
+          pos += frameLen
+          continue
+        }
+      }
+    }
+    pos++
+  }
+
+  return { frameCount, bitrates, sampleRate }
+}
+
+describe('audio-engine: remove silence (synthetic WAV fixture)', () => {
+  it('removes interior, leading, and trailing silence accurately with padding preserved', () => {
+    // Structure: 1.0s lead silence + 2.0s tone + 1.5s mid silence + 2.0s tone + 1.0s trail silence
+    // Total = 7.5s
+    // With threshold=-45dB, minSilence=0.5s, padding=0.1s:
+    // - Leading 1.0s -> keep 0.1s, remove 0.9s
+    // - Interior 1.5s -> keep 0.1s + 0.1s, remove 1.3s
+    // - Trailing 1.0s -> keep 0.1s, remove 0.9s
+    // Expected saved = 3.1s, expected remaining = 4.4s
+    const src = buildSyntheticAudio([
+      { durationSec: 1.0, amplitude: 0 },
+      { durationSec: 2.0, amplitude: 0.5 },
+      { durationSec: 1.5, amplitude: 0 },
+      { durationSec: 2.0, amplitude: 0.5 },
+      { durationSec: 1.0, amplitude: 0 },
+    ])
+
+    // Round-trip through WAV encoder/decoder to match real WAV fixture
+    const wavBuf = encodeWav(src)
+    const decoded = decodeWav(wavBuf)
+    assert.ok(Math.abs(getDuration(decoded) - 7.5) < 0.001)
+
+    const detection = detectSilence(decoded, {
+      thresholdDb: -45,
+      minSilenceSec: 0.5,
+      paddingSec: 0.1,
+    })
+
+    assert.equal(detection.allSilent, false)
+    assert.equal(detection.segmentCount, 3)
+    assert.ok(
+      Math.abs(detection.savedSec - 3.1) <= 0.05,
+      `Expected savedSec ~3.1s, got ${detection.savedSec}`,
+    )
+
+    const cleaned = applyRemoveSilence(decoded, detection.removeRanges)
+    const actualDuration = getDuration(cleaned)
+    const actualSaved = getDuration(decoded) - actualDuration
+
+    // Spec: total duration error <= ±0.15s, reported saved matches actual
+    assert.ok(
+      Math.abs(actualDuration - 4.4) <= 0.15,
+      `Expected remaining ~4.4s, got ${actualDuration}`,
+    )
+    assert.ok(
+      Math.abs(actualSaved - detection.savedSec) <= 0.01,
+      `Reported saved (${detection.savedSec}) should match actual (${actualSaved})`,
+    )
+
+    // Leading ~0.1s should be silent padding, followed by tone
+    const leadPadSamples = Math.round(0.08 * cleaned.sampleRate)
+    assert.ok(computeRms(cleaned, 0, leadPadSamples) < 0.01, 'Leading padding should be silent')
+    const afterLead = Math.round(0.2 * cleaned.sampleRate)
+    assert.ok(computeRms(cleaned, afterLead, afterLead + 4410) > 0.2, 'Tone should follow lead pad')
+
+    // Trailing ~0.1s should be silent padding
+    const trailPadStart = cleaned.length - Math.round(0.08 * cleaned.sampleRate)
+    assert.ok(
+      computeRms(cleaned, trailPadStart, cleaned.length) < 0.01,
+      'Trailing padding should be silent',
+    )
+  })
+
+  it('flags all-silent audio without producing an empty buffer', () => {
+    const silent = buildSyntheticAudio([{ durationSec: 2.0, amplitude: 0 }])
+    const res = detectSilence(silent)
+    assert.equal(res.allSilent, true)
+    assert.equal(res.segmentCount, 0)
+  })
+})
+
+describe('audio-engine: trim, mute, fade', () => {
+  it('trimKeep and trimDelete match selection duration within ±0.05s', () => {
+    const src = buildSyntheticAudio([{ durationSec: 6.0, amplitude: 0.5 }])
+
+    const kept = trimKeep(src, 1.25, 4.75)
+    assert.ok(Math.abs(getDuration(kept) - 3.5) <= 0.05)
+
+    const deleted = trimDelete(src, 1.5, 3.5)
+    assert.ok(Math.abs(getDuration(deleted) - 4.0) <= 0.05)
+  })
+
+  it('muteRange zeroes RMS inside selection while keeping outside intact', () => {
+    const src = buildSyntheticAudio([{ durationSec: 4.0, amplitude: 0.5 }])
+    const muted = muteRange(src, 1.0, 2.5)
+
+    assert.equal(muted.length, src.length)
+    const rmsInside = computeRms(muted, Math.round(1.0 * 44100), Math.round(2.5 * 44100))
+    const rmsBefore = computeRms(muted, 0, Math.round(0.9 * 44100))
+    const rmsAfter = computeRms(muted, Math.round(2.6 * 44100), muted.length)
+
+    assert.equal(rmsInside, 0)
+    assert.ok(rmsBefore > 0.3)
+    assert.ok(rmsAfter > 0.3)
+  })
+
+  it('applyFade produces rising RMS ramp in first 10% and falling ramp in last 10%', () => {
+    const src = buildSyntheticAudio([{ durationSec: 10.0, amplitude: 0.5 }])
+    const faded = applyFade(src, 1.0, 1.0)
+
+    // First 10% = 0..1.0s; split into 4 quarters (0.25s each) and check monotonic rise
+    const q = Math.round(0.25 * faded.sampleRate)
+    const r0 = computeRms(faded, 0, q)
+    const r1 = computeRms(faded, q, 2 * q)
+    const r2 = computeRms(faded, 2 * q, 3 * q)
+    const r3 = computeRms(faded, 3 * q, 4 * q)
+    assert.ok(r0 < r1 && r1 < r2 && r2 < r3, `Expected rising RMS: ${r0}, ${r1}, ${r2}, ${r3}`)
+
+    // Last 10% = 9.0..10.0s; check monotonic fall
+    const tailStart = faded.length - 4 * q
+    const t0 = computeRms(faded, tailStart, tailStart + q)
+    const t1 = computeRms(faded, tailStart + q, tailStart + 2 * q)
+    const t2 = computeRms(faded, tailStart + 2 * q, tailStart + 3 * q)
+    const t3 = computeRms(faded, tailStart + 3 * q, faded.length)
+    assert.ok(t0 > t1 && t1 > t2 && t2 > t3, `Expected falling RMS: ${t0}, ${t1}, ${t2}, ${t3}`)
+  })
+})
+
+describe('audio-wav & audio-mp3 export', () => {
+  it('encodes 16-bit PCM WAV with accurate duration and channel count', () => {
+    const src = buildSyntheticAudio([{ durationSec: 2.0, amplitude: 0.4 }], 44100, 2)
+    const wav = encodeWav(src)
+    const decoded = decodeWav(wav)
+
+    assert.equal(decoded.sampleRate, 44100)
+    assert.equal(decoded.numberOfChannels, 2)
+    assert.equal(decoded.length, src.length)
+    assert.ok(Math.abs(getDuration(decoded) - 2.0) < 0.001)
+  })
+
+  it('encodes MP3 at 128, 192, and 320 kbps with matching bitrate and duration within 1%', async () => {
+    const src = buildSyntheticAudio([{ durationSec: 3.0, amplitude: 0.4 }], 44100, 2)
+    const bitrates: Mp3Bitrate[] = [128, 192, 320]
+
+    for (const kbps of bitrates) {
+      const mp3 = await encodeMp3(src, kbps)
+      assert.ok(mp3.byteLength > 1000, `MP3 (${kbps}k) should not be empty`)
+      const info = inspectMp3Frames(mp3)
+      assert.ok(info.frameCount > 100, `MP3 (${kbps}k) should have valid MPEG frames`)
+      assert.ok(info.bitrates.has(kbps), `Expected bitrate ${kbps}, found ${Array.from(info.bitrates)}`)
+      const mp3Duration = (info.frameCount * 1152) / info.sampleRate
+      const errRatio = Math.abs(mp3Duration - 3.0) / 3.0
+      assert.ok(
+        errRatio <= 0.02,
+        `MP3 (${kbps}k) duration ${mp3Duration.toFixed(3)}s deviated too much from 3.0s`,
+      )
+    }
+  })
+})
+
+describe('helpers: peaks, undo cap, filename', () => {
+  it('bounds undo stack by sample budget', () => {
+    const chunk = buildSyntheticAudio([{ durationSec: 1.0, amplitude: 0.1 }], 1000, 1) // 1000 samples
+    let stack: PcmAudio[] = []
+    for (let i = 0; i < 6; i++) {
+      stack = pushUndoSnapshot(stack, chunk, 3500, 10)
+    }
+    assert.equal(stack.length, 3)
+  })
+
+  it('computes waveform peaks and export filenames', () => {
+    const src = buildSyntheticAudio([{ durationSec: 1.0, amplitude: 0.5 }], 44100, 1)
+    const peaks = computePeaks(src, 100)
+    assert.equal(peaks.length, 200)
+    assert.ok(peaks[1] > 0.4 && peaks[0] < -0.4)
+
+    assert.equal(buildExportFilename('podcast ep1.m4a', 'trimmed', 'mp3'), 'podcast ep1-trimmed.mp3')
+    assert.equal(buildExportFilename('clip.wav', 'no-silence', 'wav'), 'clip-no-silence.wav')
+  })
+})

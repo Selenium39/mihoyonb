@@ -1,4 +1,5 @@
 import {
+  AudioWaveform,
   Crop,
   EyeOff,
   FileText,
@@ -52,6 +53,13 @@ export const NAV_GROUPS: NavGroup[] = [
     label: '视频工具',
     tools: [
       { name: '视频截帧', href: '/zh/video-frame', description: '逐帧截取保存', icon: Film },
+    ],
+  },
+  {
+    label: '音频工具',
+    tools: [
+      { name: '去除音频静音', href: '/zh/remove-silence', description: '自动检测并剪掉长停顿', icon: AudioWaveform },
+      { name: '音频剪切', href: '/zh/audio-trimmer', description: '波形选区剪切、静音与淡入淡出', icon: Scissors },
     ],
   },
   {

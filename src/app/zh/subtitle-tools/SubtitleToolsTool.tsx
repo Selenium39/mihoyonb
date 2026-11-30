@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -588,6 +589,43 @@ export default function SubtitleToolsTool({ locale }: { locale: Locale }) {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        </section>
+
+        {/* 相关音视频工具互链 */}
+        <section className="mt-12 mb-4">
+          <h2 className="text-xl font-bold text-center mb-5">
+            {locale === 'zh' ? '配套音频剪辑工具' : 'Related Audio Tools'}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
+            <Link href={locale === 'zh' ? '/zh/remove-silence' : '/remove-silence'} className="block group">
+              <Card className="h-full transition-colors group-hover:border-primary/50">
+                <CardContent className="p-5 space-y-1.5">
+                  <h3 className="font-semibold text-base group-hover:text-primary transition-colors">
+                    {locale === 'zh' ? '在线去除音频静音' : 'Remove Silence from Audio'}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {locale === 'zh'
+                      ? '自动检测并剪掉口播、播客、网课录音里的长停顿与冷场，纯浏览器本地处理。'
+                      : 'Automatically strip long pauses and dead air from podcasts and voiceovers locally in your browser.'}
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href={locale === 'zh' ? '/zh/audio-trimmer' : '/audio-trimmer'} className="block group">
+              <Card className="h-full transition-colors group-hover:border-primary/50">
+                <CardContent className="p-5 space-y-1.5">
+                  <h3 className="font-semibold text-base group-hover:text-primary transition-colors">
+                    {locale === 'zh' ? '在线音频剪切工具' : 'Online Audio Trimmer'}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {locale === 'zh'
+                      ? '拖动波形裁剪片段、删掉中间口误、局部静音或加淡入淡出，支持导出 WAV / MP3。'
+                      : 'Trim intros and outros, delete mistakes, mute sections, and export WAV or MP3 with zero uploads.'}
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
           </div>
         </section>
 

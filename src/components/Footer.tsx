@@ -32,6 +32,8 @@ const FOOTER_COPY = {
       { href: '/zh/pindou', label: '拼豆图纸' },
       { href: '/zh/qr-code', label: '二维码生成' },
       { href: '/zh/video-frame', label: '视频截帧' },
+      { href: '/zh/remove-silence', label: '去除音频静音' },
+      { href: '/zh/audio-trimmer', label: '音频剪切' },
       { href: '/zh/markdown-to-image', label: 'Markdown转图片' },
       { href: '/zh/subtitle-tools', label: '字幕工具' },
       { href: '/zh/sensitive-words', label: '敏感词检测' },
@@ -67,6 +69,8 @@ const FOOTER_COPY = {
       { href: '/qr-code', label: 'QR Code Generator' },
       { href: '/subtitle-tools', label: 'Subtitle Converter' },
       { href: '/video-frame', label: 'Video Frame Extractor' },
+      { href: '/remove-silence', label: 'Remove Silence from Audio' },
+      { href: '/audio-trimmer', label: 'Audio Trimmer' },
     ] as FooterLink[],
     legalLinks: [
       { href: '/terms', label: 'Terms of Use' },

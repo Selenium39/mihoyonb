@@ -34,6 +34,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/photo-stamp', priority: 0.8, changeFrequency: 'weekly' as const },
     { path: '/video-frame', priority: 0.7, changeFrequency: 'weekly' as const },
     { path: '/subtitle-tools', priority: 0.7, changeFrequency: 'weekly' as const },
+    { path: '/remove-silence', priority: 0.7, changeFrequency: 'weekly' as const },
+    { path: '/audio-trimmer', priority: 0.7, changeFrequency: 'weekly' as const },
     { path: '/privacy', priority: 0.5, changeFrequency: 'monthly' as const },
     { path: '/terms', priority: 0.5, changeFrequency: 'monthly' as const },
   ]

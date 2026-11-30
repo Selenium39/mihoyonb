@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {
   ArrowRight,
+  AudioWaveform,
   BadgeCheck,
   EyeOff,
   FileText,
@@ -244,6 +245,22 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         chipClass: 'bg-blue-100',
         iconClass: 'text-blue-600',
       },
+      {
+        title: '去除音频静音',
+        description: '自动检测并剪掉播客、口播、网课录音中的长停顿，先预览省下时长再导出 WAV/MP3。',
+        href: '/zh/remove-silence',
+        icon: AudioWaveform,
+        chipClass: 'bg-sky-100',
+        iconClass: 'text-sky-600',
+      },
+      {
+        title: '音频剪切',
+        description: '拖动波形保留或删除选区、局部静音、淡入淡出，本地导出 WAV/MP3。',
+        href: '/zh/audio-trimmer',
+        icon: Scissors,
+        chipClass: 'bg-teal-100',
+        iconClass: 'text-teal-600',
+      },
     ],
     toolsCta: '打开工具',
     faqHeading: '常见问题',
@@ -456,6 +473,24 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         icon: Subtitles,
         chipClass: 'bg-blue-100',
         iconClass: 'text-blue-600',
+      },
+      {
+        title: 'Remove Silence from Audio',
+        description:
+          'Detect and strip long pauses from podcasts and voiceovers with live preview — free, no upload.',
+        href: '/remove-silence',
+        icon: AudioWaveform,
+        chipClass: 'bg-sky-100',
+        iconClass: 'text-sky-600',
+      },
+      {
+        title: 'Audio Trimmer',
+        description:
+          'Trim, cut, mute, and add fade-in/out to MP3, WAV, or M4A directly in your browser.',
+        href: '/audio-trimmer',
+        icon: Scissors,
+        chipClass: 'bg-teal-100',
+        iconClass: 'text-teal-600',
       },
     ],
     toolsCta: 'Open tool',
