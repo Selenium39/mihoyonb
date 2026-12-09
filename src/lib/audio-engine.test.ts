@@ -350,6 +350,58 @@ describe('audio-engine: splitPcmByPoints', () => {
     assert.deepEqual(fixed, [3, 6, 9])
 
     const fname = buildSplitSegmentFilename('interview.mp3', 2, 4, 2.0, 5.25, 'mp3')
-    assert.equal(fname, 'interview-part02-00m02s_00m05s.mp3')
+    assert.equal(fname, 'interview-part02-00m02s000_00m05s250.mp3')
+  })
+
+  it('formats split segment filenames with millisecond precision and proper carry', () => {
+    // N=3 equal split on 4s audio
+    const src4s = buildSyntheticAudio([{ durationSec: 4.0, amplitude: 0.5 }], 44100, 1)
+    const eq3Points = computeEqualSplitPoints(getDuration(src4s), 3)
+    const eq3Segments = splitPcmByPoints(src4s, eq3Points)
+    assert.equal(eq3Segments.length, 3)
+    const eq3Names = eq3Segments.map((seg) =>
+      buildSplitSegmentFilename('tone4.mp3', seg.index, eq3Segments.length, seg.startSec, seg.endSec, 'mp3'),
+    )
+    assert.deepEqual(eq3Names, [
+      'tone4-part01-00m00s000_00m01s333.mp3',
+      'tone4-part02-00m01s333_00m02s667.mp3',
+      'tone4-part03-00m02s667_00m04s000.mp3',
+    ])
+
+    // N=2 equal split on 4s audio
+    const eq2Points = computeEqualSplitPoints(getDuration(src4s), 2)
+    const eq2Segments = splitPcmByPoints(src4s, eq2Points)
+    assert.equal(eq2Segments.length, 2)
+    const eq2Names = eq2Segments.map((seg) =>
+      buildSplitSegmentFilename('tone4.wav', seg.index, eq2Segments.length, seg.startSec, seg.endSec, 'wav'),
+    )
+    assert.deepEqual(eq2Names, [
+      'tone4-part01-00m00s000_00m02s000.wav',
+      'tone4-part02-00m02s000_00m04s000.wav',
+    ])
+
+    // Point split at 1.5s
+    const ptSegments = splitPcmByPoints(src4s, [1.5])
+    assert.equal(ptSegments.length, 2)
+    assert.equal(
+      buildSplitSegmentFilename('clip.mp3', ptSegments[0].index, ptSegments.length, ptSegments[0].startSec, ptSegments[0].endSec, 'mp3'),
+      'clip-part01-00m00s000_00m01s500.mp3',
+    )
+    assert.equal(
+      buildSplitSegmentFilename('clip.mp3', ptSegments[1].index, ptSegments.length, ptSegments[1].startSec, ptSegments[1].endSec, 'mp3'),
+      'clip-part02-00m01s500_00m04s000.mp3',
+    )
+
+    // Carry-over at 59.9996s -> 01m00s000 and multi-minute formatting (83.45s -> 01m23s450)
+    assert.equal(
+      buildSplitSegmentFilename('carry.mp3', 1, 2, 59.9996, 83.45, 'mp3'),
+      'carry-part01-01m00s000_01m23s450.mp3',
+    )
+
+    // Negative and non-finite inputs clamped to 0
+    assert.equal(
+      buildSplitSegmentFilename('edge.wav', 1, 1, -2.5, Number.NaN, 'wav'),
+      'edge-part01-00m00s000_00m00s000.wav',
+    )
   })
 })

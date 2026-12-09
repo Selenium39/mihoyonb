@@ -206,7 +206,7 @@ export const AUDIO_SPLIT_COPY: Record<Locale, AudioSplitCopy> = {
         {
           question: 'How are files named inside the exported ZIP?',
           answer:
-            'Each segment is named with your original filename, a zero-padded part number, and its start/end timestamp (for example: lecture-part01-00m00s_05m00s.mp3).',
+            'Each segment is named with your original filename, a zero-padded part number, and its start/end timestamp (for example: lecture-part01-00m00s000_05m00s000.mp3).',
         },
         {
           question: 'Can I preview each segment before downloading?',
@@ -373,7 +373,7 @@ export const AUDIO_SPLIT_COPY: Record<Locale, AudioSplitCopy> = {
         {
           question: '导出的 ZIP 里的文件是怎么命名的？',
           answer:
-            '每段文件都会自动带上原文件名、补零序号以及起止时间区间，例如 lecture-part01-00m00s_05m00s.mp3。',
+            '每段文件都会自动带上原文件名、补零序号以及起止时间区间，例如 lecture-part01-00m00s000_05m00s000.mp3。',
         },
         {
           question: '导出前可以单独试听某一段吗？',

@@ -821,9 +821,11 @@ export function splitPcmByPoints(pcm: PcmAudio, splitPointsSec: number[]): Split
 
 function formatTimeForFilename(seconds: number): string {
   const clamped = Math.max(0, Number.isFinite(seconds) ? seconds : 0)
-  const mins = Math.floor(clamped / 60)
-  const secs = Math.floor(clamped % 60)
-  return `${String(mins).padStart(2, '0')}m${String(secs).padStart(2, '0')}s`
+  const totalMs = Math.round(clamped * 1000)
+  const mins = Math.floor(totalMs / 60000)
+  const secs = Math.floor((totalMs % 60000) / 1000)
+  const ms = totalMs % 1000
+  return `${String(mins).padStart(2, '0')}m${String(secs).padStart(2, '0')}s${String(ms).padStart(3, '0')}`
 }
 
 /** Build split segment filename with 1-based padded index and time range */
