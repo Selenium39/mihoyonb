@@ -32,6 +32,12 @@ export const TRANSLATED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['/zh/audio-merge', '/audio-merge'],
   ['/zh/audio-split', '/audio-split'],
   ['/zh/audio-convert', '/audio-convert'],
+  ['/zh/image-compress', '/image-compress'],
+  ['/zh/image-convert', '/image-convert'],
+  ['/zh/image-crop', '/image-crop'],
+  ['/zh/qr-decode', '/qr-decode'],
+  ['/zh/teleprompter', '/teleprompter'],
+  ['/zh/triple-cover', '/triple-cover'],
   ['/zh/privacy', '/privacy'],
   ['/zh/terms', '/terms'],
 ]

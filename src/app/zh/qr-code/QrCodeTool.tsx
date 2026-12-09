@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import QRCode from 'qrcode'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -20,10 +21,11 @@ import {
   CreditCard,
   AlertCircle,
   Zap,
+  ArrowRight,
 } from 'lucide-react'
 import { siteConfig } from '@/config/site'
 import { trackToolExport } from '@/lib/analytics'
-import { type Locale } from '@/lib/i18n'
+import { localizedPath, type Locale } from '@/lib/i18n'
 import { getQrCodeCopy, type ErrorLevel } from './copy'
 
 const SIZE_PRESETS = [256, 512, 800, 1024, 2048]
@@ -467,8 +469,8 @@ export default function QrCodeTool({ locale }: QrCodeToolProps) {
           </div>
 
           {/* 右侧：预览与下载 */}
-          <div className="col-span-1 lg:col-span-5 order-1 lg:order-2">
-            <Card className="lg:sticky lg:top-20">
+          <div className="col-span-1 lg:col-span-5 order-1 lg:order-2 space-y-4 lg:sticky lg:top-20">
+            <Card>
               <CardHeader>
                 <CardTitle className="flex items-center justify-between text-lg">
                   <span>{copy.preview.cardTitle}</span>
@@ -515,6 +517,21 @@ export default function QrCodeTool({ locale }: QrCodeToolProps) {
                 <p className="text-xs text-muted-foreground text-center">
                   {copy.preview.hint(transparentBg)}
                 </p>
+              </CardContent>
+            </Card>
+
+            <Card className="border-primary/20 bg-primary/5">
+              <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-semibold text-foreground">{copy.crossLink.title}</p>
+                  <p className="text-xs text-muted-foreground">{copy.crossLink.description}</p>
+                </div>
+                <Button asChild variant="outline" size="sm" className="flex-shrink-0">
+                  <Link href={localizedPath(locale, '/qr-decode')}>
+                    {copy.crossLink.cta}
+                    <ArrowRight size={14} className="ml-1.5" />
+                  </Link>
+                </Button>
               </CardContent>
             </Card>
           </div>

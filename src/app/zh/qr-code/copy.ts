@@ -64,6 +64,11 @@ export interface QrCodeCopy {
     download: (size: number) => string
     hint: (transparentBg: boolean) => string
   }
+  crossLink: {
+    title: string
+    description: string
+    cta: string
+  }
   sections: {
     features: string
     scenarios: string
@@ -142,6 +147,11 @@ const ZH: QrCodeCopy = {
     download: (size) => `下载 PNG（${size} × ${size}）`,
     hint: (transparentBg) =>
       `透明背景时导出的 PNG 底色透明；${transparentBg ? '当前为透明背景模式。' : '当前为实色背景模式。'}`,
+  },
+  crossLink: {
+    title: '需要识别图片里的二维码？',
+    description: '上传图片、拖拽或直接 Ctrl+V 粘贴截图，浏览器本地即时解码。',
+    cta: '识别二维码',
   },
   sections: {
     features: '功能特性',
@@ -279,6 +289,11 @@ const EN: QrCodeCopy = {
       transparentBg
         ? 'Transparent mode is on, so the exported PNG has no background fill.'
         : 'Solid background mode is on. Turn on transparency to export a PNG with no background fill.',
+  },
+  crossLink: {
+    title: 'Have a QR code image to read?',
+    description: 'Upload, drop, or paste a screenshot to decode any QR code locally in your browser.',
+    cta: 'Decode QR Code',
   },
   sections: {
     features: 'Features',
