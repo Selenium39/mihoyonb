@@ -36,6 +36,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/subtitle-tools', priority: 0.7, changeFrequency: 'weekly' as const },
     { path: '/remove-silence', priority: 0.7, changeFrequency: 'weekly' as const },
     { path: '/audio-trimmer', priority: 0.7, changeFrequency: 'weekly' as const },
+    { path: '/audio-merge', priority: 0.7, changeFrequency: 'weekly' as const },
+    { path: '/audio-split', priority: 0.7, changeFrequency: 'weekly' as const },
+    { path: '/audio-convert', priority: 0.7, changeFrequency: 'weekly' as const },
     { path: '/privacy', priority: 0.5, changeFrequency: 'monthly' as const },
     { path: '/terms', priority: 0.5, changeFrequency: 'monthly' as const },
   ]

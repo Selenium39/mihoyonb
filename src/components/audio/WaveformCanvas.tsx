@@ -12,11 +12,15 @@ import {
 interface WaveformCanvasProps {
   pcm: PcmAudio
   currentTime: number
-  selection: { start: number; end: number } | null
+  selection?: { start: number; end: number } | null
   silenceRanges?: SilenceRange[]
   showSilenceOverlay?: boolean
+  splitPoints?: number[]
+  interactionMode?: 'select' | 'split' | 'seek'
+  height?: number
   onSeek: (timeSec: number) => void
-  onSelectionChange: (sel: { start: number; end: number } | null) => void
+  onSelectionChange?: (sel: { start: number; end: number } | null) => void
+  onAddSplitPoint?: (timeSec: number) => void
   ariaLabel?: string
 }
 
@@ -27,17 +31,20 @@ const HANDLE_HIT_PX = 10
 export function WaveformCanvas({
   pcm,
   currentTime,
-  selection,
+  selection = null,
   silenceRanges = [],
   showSilenceOverlay = false,
+  splitPoints = [],
+  interactionMode = 'select',
+  height = 148,
   onSeek,
   onSelectionChange,
+  onAddSplitPoint,
   ariaLabel = 'Audio waveform',
 }: WaveformCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [width, setWidth] = useState(800)
-  const height = 148
 
   const dragRef = useRef<{
     mode: DragMode
@@ -112,6 +119,20 @@ export function WaveformCanvas({
       ctx.fillRect(sx1, 0, Math.max(1, sx2 - sx1), height)
     }
 
+    // Split segment alternating background tint (subtle)
+    if (duration > 0 && splitPoints.length > 0) {
+      const sorted = [...splitPoints].filter((p) => p > 0 && p < duration).sort((a, b) => a - b)
+      const bounds = [0, ...sorted, duration]
+      for (let i = 0; i < bounds.length - 1; i++) {
+        if (i % 2 === 1) {
+          const x1 = (bounds[i] / duration) * width
+          const x2 = (bounds[i + 1] / duration) * width
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.08)' // subtle amber tint for alternating segments
+          ctx.fillRect(x1, 0, Math.max(1, x2 - x1), height)
+        }
+      }
+    }
+
     // Waveform peaks
     const bucketCount = peaks.length / 2
     const stepX = width / bucketCount
@@ -125,6 +146,24 @@ export function WaveformCanvas({
       const yBot = midY - min * ampScale
       const barH = Math.max(1.5, yBot - yTop)
       ctx.fillRect(i * stepX, yTop, Math.max(1, stepX - 0.3), barH)
+    }
+
+    // Split point vertical markers (drawn on top of waveform)
+    if (duration > 0 && splitPoints.length > 0) {
+      ctx.strokeStyle = '#f59e0b' // amber-500
+      ctx.fillStyle = '#f59e0b'
+      ctx.lineWidth = 2
+      for (const pt of splitPoints) {
+        if (pt <= 0 || pt >= duration) continue
+        const mx = (pt / duration) * width
+        ctx.beginPath()
+        ctx.moveTo(mx, 0)
+        ctx.lineTo(mx, height)
+        ctx.stroke()
+
+        // Small top diamond/tab marker
+        ctx.fillRect(mx - 4, 0, 8, 10)
+      }
     }
 
     // Selection handles (drawn on top of waveform)
@@ -156,7 +195,7 @@ export function WaveformCanvas({
       ctx.lineTo(px, height)
       ctx.stroke()
     }
-  }, [peaks, width, height, currentTime, duration, selection, silenceRanges, showSilenceOverlay])
+  }, [peaks, width, height, currentTime, duration, selection, silenceRanges, showSilenceOverlay, splitPoints])
 
   const clientXToTime = (clientX: number): number => {
     const canvas = canvasRef.current
@@ -170,13 +209,29 @@ export function WaveformCanvas({
     if (duration <= 0) return
     const canvas = canvasRef.current
     if (!canvas) return
+
+    if (interactionMode === 'seek') {
+      onSeek(clientXToTime(e.clientX))
+      return
+    }
+
+    if (interactionMode === 'split') {
+      const t = clientXToTime(e.clientX)
+      if (onAddSplitPoint) {
+        onAddSplitPoint(t)
+      } else {
+        onSeek(t)
+      }
+      return
+    }
+
     canvas.setPointerCapture(e.pointerId)
 
     const rect = canvas.getBoundingClientRect()
     const x = e.clientX - rect.left
     const t = clientXToTime(e.clientX)
 
-    if (selection && selection.end > selection.start) {
+    if (selection && selection.end > selection.start && onSelectionChange) {
       const sx1 = (selection.start / duration) * rect.width
       const sx2 = (selection.end / duration) * rect.width
       if (Math.abs(x - sx1) <= HANDLE_HIT_PX) {
@@ -194,7 +249,7 @@ export function WaveformCanvas({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current
-    if (drag.mode === 'none' || duration <= 0) return
+    if (drag.mode === 'none' || duration <= 0 || !onSelectionChange) return
 
     if (!drag.moved && Math.abs(e.clientX - drag.startX) < 4) return
     drag.moved = true

@@ -29,6 +29,9 @@ export const TRANSLATED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['/zh/screenshot-stitch', '/screenshot-stitch'],
   ['/zh/remove-silence', '/remove-silence'],
   ['/zh/audio-trimmer', '/audio-trimmer'],
+  ['/zh/audio-merge', '/audio-merge'],
+  ['/zh/audio-split', '/audio-split'],
+  ['/zh/audio-convert', '/audio-convert'],
   ['/zh/privacy', '/privacy'],
   ['/zh/terms', '/terms'],
 ]
