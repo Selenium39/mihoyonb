@@ -10,6 +10,8 @@ import { getNavGroups, isGroupActive } from '@/config/navigation'
 import { getLocaleFromPathname, localizedPath, type Locale } from '@/lib/i18n'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 
+const MEGA_MENU_THRESHOLD = 8
+
 /**
  * 站点外壳文案：中英各一份。
  * 桌面端分组下拉与移动端菜单均由 src/config/navigation.ts 单源驱动。
@@ -62,6 +64,16 @@ export function Header() {
       active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
     }`
 
+  // 展开分组下拉时支持全局 Esc 关闭（无论悬停或点击触发）
+  useEffect(() => {
+    if (!openGroup) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenGroup(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [openGroup])
+
   // 控制body滚动 - 仅在移动端菜单打开时禁用滚动
   useEffect(() => {
     if (isMenuOpen) {
@@ -104,6 +116,7 @@ export function Header() {
             {navGroups.map((group) => {
               const groupActive = isGroupActive(group, pathname)
               const isOpen = openGroup === group.key
+              const isMegaMenu = group.tools.length > MEGA_MENU_THRESHOLD
               return (
                 <div
                   key={group.key}
@@ -128,11 +141,50 @@ export function Header() {
                   </button>
                   {isOpen && (
                     <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2">
-                      <div className="w-72 rounded-lg border bg-popover shadow-lg py-2 max-h-[calc(100vh-5.5rem)] overflow-y-auto">
+                      <div
+                        className={`rounded-lg border bg-popover shadow-lg overflow-hidden ${
+                          isMegaMenu ? 'w-[35rem] max-w-[calc(100vw-2rem)] pt-2' : 'w-72 pt-2'
+                        }`}
+                      >
+                        <div className={isMegaMenu ? 'grid grid-cols-2 gap-x-1 px-1.5' : ''}>
+                          {group.tools.map((tool) => {
+                            const Icon = tool.icon
+                            return (
+                              <Link
+                                key={tool.href}
+                                href={tool.href}
+                                onClick={() => setOpenGroup(null)}
+                                className={`flex items-start gap-2.5 transition-colors ${
+                                  isMegaMenu ? 'px-2.5 py-1.5 rounded-md' : 'px-4 py-2'
+                                } ${
+                                  isActive(tool.href)
+                                    ? 'bg-accent text-foreground'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                                }`}
+                              >
+                                <Icon className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                <span className="min-w-0">
+                                  <span
+                                    className={`block text-sm font-medium ${isMegaMenu ? 'leading-tight' : ''}`}
+                                  >
+                                    {tool.name}
+                                  </span>
+                                  <span
+                                    className={`block text-xs text-muted-foreground/80 ${
+                                      isMegaMenu ? 'leading-snug mt-0.5 truncate' : ''
+                                    }`}
+                                  >
+                                    {tool.description}
+                                  </span>
+                                </span>
+                              </Link>
+                            )
+                          })}
+                        </div>
                         <Link
                           href={group.href}
                           onClick={() => setOpenGroup(null)}
-                          className={`flex items-center justify-between px-4 py-2 mb-1 border-b text-xs font-semibold transition-colors ${
+                          className={`flex items-center justify-between px-4 py-2.5 mt-1.5 border-t text-xs font-semibold transition-colors ${
                             isActive(group.href)
                               ? 'text-foreground bg-accent/60'
                               : 'text-primary hover:bg-accent'
@@ -141,29 +193,6 @@ export function Header() {
                           <span>{copy.viewAllCategory(group.label, group.tools.length)}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
-                        {group.tools.map((tool) => {
-                          const Icon = tool.icon
-                          return (
-                            <Link
-                              key={tool.href}
-                              href={tool.href}
-                              onClick={() => setOpenGroup(null)}
-                              className={`flex items-start gap-2.5 px-4 py-2 transition-colors ${
-                                isActive(tool.href)
-                                  ? 'bg-accent text-foreground'
-                                  : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                              }`}
-                            >
-                              <Icon className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                              <span>
-                                <span className="block text-sm font-medium">{tool.name}</span>
-                                <span className="block text-xs text-muted-foreground/80">
-                                  {tool.description}
-                                </span>
-                              </span>
-                            </Link>
-                          )
-                        })}
                       </div>
                     </div>
                   )}
@@ -241,40 +270,45 @@ export function Header() {
                 {copy.home}
               </Link>
             </div>
-            {navGroups.map((group) => (
-              <div key={group.key} className="mt-4">
-                <Link
-                  href={group.href}
-                  onClick={() => setIsMenuOpen(false)}
-                  className="flex items-center justify-between px-3 py-1 mb-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <span>
-                    {group.label} · {group.tools.length}
-                  </span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <div className="flex flex-col space-y-1">
-                  {group.tools.map((tool) => {
-                    const Icon = tool.icon
-                    return (
-                      <Link
-                        key={tool.href}
-                        href={tool.href}
-                        className={`flex items-center gap-3 text-sm font-medium rounded-md px-3 py-2.5 transition-colors ${
-                          isActive(tool.href)
-                            ? 'bg-accent text-foreground'
-                            : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                        }`}
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        <Icon className="w-4 h-4 flex-shrink-0" />
-                        {tool.name}
-                      </Link>
-                    )
-                  })}
+            {navGroups.map((group) => {
+              const isCompactMobile = group.tools.length > MEGA_MENU_THRESHOLD
+              return (
+                <div key={group.key} className="mt-4">
+                  <Link
+                    href={group.href}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center justify-between px-3 py-1 mb-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <span>
+                      {group.label} · {group.tools.length}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <div className={`flex flex-col ${isCompactMobile ? 'space-y-0.5' : 'space-y-1'}`}>
+                    {group.tools.map((tool) => {
+                      const Icon = tool.icon
+                      return (
+                        <Link
+                          key={tool.href}
+                          href={tool.href}
+                          className={`flex items-center text-sm font-medium rounded-md px-3 transition-colors ${
+                            isCompactMobile ? 'gap-2.5 py-1.5 leading-snug' : 'gap-3 py-2.5'
+                          } ${
+                            isActive(tool.href)
+                              ? 'bg-accent text-foreground'
+                              : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                          }`}
+                          onClick={() => setIsMenuOpen(false)}
+                        >
+                          <Icon className="w-4 h-4 flex-shrink-0" />
+                          {tool.name}
+                        </Link>
+                      )
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
 
             {/* 移动端 GitHub 入口与语言切换 */}
             <div className="mt-5 pt-4 border-t flex flex-wrap items-center gap-x-4 gap-y-2">

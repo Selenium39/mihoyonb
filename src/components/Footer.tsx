@@ -4,12 +4,14 @@ import { Mail, Twitter, Heart } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { siteConfig } from '@/config/site'
-import { getAllTools, getNavGroups } from '@/config/navigation'
-import { getLocaleFromPathname, localizedPath, type Locale } from '@/lib/i18n'
+import { getNavGroups } from '@/config/navigation'
+import { getLocaleFromPathname, type Locale } from '@/lib/i18n'
 import { OPEN_CONSENT_EVENT } from '@/lib/consent'
 import { PromoBar } from '@/components/PromoBar'
 
 type FooterLink = { href: string; label: string }
+
+const FOOTER_TOOLS_LIMIT = 6
 
 /** 站点外壳文案：中英各一份；工具与分类链接由 src/config/navigation.ts 单源派生 */
 const FOOTER_COPY = {
@@ -18,9 +20,7 @@ const FOOTER_COPY = {
     tagline: `${siteConfig.slogan}，`,
     taglineSuffix: '助力您的内容创作',
     privacy: '所有工具均在浏览器本地运行，文件不上传服务器，隐私安全，完全免费。',
-    homeLabel: '首页',
-    categoriesHeading: '工具分类',
-    quickNavHeading: '全部工具',
+    viewAllCount: (count: number) => `查看全部 ${count} 个 →`,
     contactHeading: '联系我们',
     legalHeading: '法律条款',
     cookieSettings: 'Cookie 设置',
@@ -35,9 +35,7 @@ const FOOTER_COPY = {
     taglineSuffix: 'made for creators',
     privacy:
       'Every tool runs entirely in your browser. Your files are never uploaded, and nothing is sent to a server. Free to use.',
-    homeLabel: 'Home',
-    categoriesHeading: 'Categories',
-    quickNavHeading: 'All Tools',
+    viewAllCount: (count: number) => `View all ${count} →`,
     contactHeading: 'Contact',
     legalHeading: 'Legal',
     cookieSettings: 'Cookie settings',
@@ -54,19 +52,54 @@ export function Footer() {
   const copy = FOOTER_COPY[locale]
   const currentYear = new Date().getFullYear()
 
-  const homeHref = localizedPath(locale, '/')
   const navGroups = getNavGroups(locale)
-  const allTools = getAllTools(locale)
 
   return (
     <footer className="w-full border-t bg-gradient-to-br from-background to-muted/20">
       <div className="container mx-auto px-4 py-8 md:py-12">
         {/* 腾讯云 CPS 推广横条（中英文案/链接不同，见 config/promo.ts） */}
         <PromoBar />
-        {/* 移动端：垂直布局，桌面端：网格布局 */}
-        <div className="flex flex-col space-y-8 md:grid md:grid-cols-3 lg:grid-cols-4 md:gap-8 lg:gap-12 md:space-y-0">
-          {/* 品牌和版权信息 - 移动端置顶 */}
-          <div className="text-center md:text-left md:col-span-3 lg:col-span-1">
+
+        {/* 工具区：四栏分组布局（单源派生，每栏按注册表顺序取前 6 个） */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8 pb-8 border-b">
+          {navGroups.map((group) => {
+            const visibleTools = group.tools.slice(0, FOOTER_TOOLS_LIMIT)
+            const hasMore = group.tools.length > FOOTER_TOOLS_LIMIT
+            return (
+              <div key={group.key} className="flex flex-col space-y-2.5">
+                <h4 className="text-sm font-semibold text-foreground">
+                  <Link href={group.href} className="hover:text-primary transition-colors">
+                    {group.label}
+                  </Link>
+                </h4>
+                <div className="flex flex-col space-y-1.5">
+                  {visibleTools.map((tool) => (
+                    <Link
+                      key={tool.href}
+                      href={tool.href}
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {tool.name}
+                    </Link>
+                  ))}
+                  {hasMore && (
+                    <Link
+                      href={group.href}
+                      className="text-sm font-medium text-primary hover:underline pt-0.5"
+                    >
+                      {copy.viewAllCount(group.tools.length)}
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* 品牌、联系方式与法律条款 */}
+        <div className="pt-8 flex flex-col space-y-8 md:grid md:grid-cols-3 md:gap-8 lg:gap-12 md:space-y-0">
+          {/* 品牌和版权信息 */}
+          <div className="text-center md:text-left">
             <div className="flex flex-col space-y-3">
               <h3 className="text-lg font-semibold text-foreground flex items-center justify-center md:justify-start space-x-2">
                 <span>{copy.brand}</span>
@@ -81,45 +114,6 @@ export function Footer() {
               <p className="text-xs text-muted-foreground/80">
                 © {currentYear} {copy.brand}. All rights reserved.
               </p>
-            </div>
-          </div>
-
-          {/* 工具分类 + 全部工具（单源派生） */}
-          <div className="flex flex-col space-y-4">
-            <h4 className="text-sm font-semibold text-foreground text-center md:text-left">
-              {copy.categoriesHeading}
-            </h4>
-            <div className="flex flex-wrap justify-center md:justify-start gap-2">
-              <Link
-                href={homeHref}
-                className="text-xs font-medium text-muted-foreground hover:text-foreground bg-muted/60 hover:bg-muted px-2.5 py-1 rounded-md transition-colors"
-              >
-                {copy.homeLabel}
-              </Link>
-              {navGroups.map((group) => (
-                <Link
-                  key={group.key}
-                  href={group.href}
-                  className="text-xs font-medium text-muted-foreground hover:text-foreground bg-muted/60 hover:bg-muted px-2.5 py-1 rounded-md transition-colors"
-                >
-                  {group.label}
-                </Link>
-              ))}
-            </div>
-
-            <h4 className="text-sm font-semibold text-foreground text-center md:text-left pt-2">
-              {copy.quickNavHeading}
-            </h4>
-            <div className="flex flex-col space-y-2 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-2 md:space-y-0">
-              {allTools.map((tool) => (
-                <Link
-                  key={tool.href}
-                  href={tool.href}
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors p-1.5 rounded-lg hover:bg-muted/50 text-center md:text-left"
-                >
-                  {tool.name}
-                </Link>
-              ))}
             </div>
           </div>
 
