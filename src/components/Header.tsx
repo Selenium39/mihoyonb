@@ -4,22 +4,22 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect } from 'react'
-import { ChevronDown, Github } from 'lucide-react'
+import { ArrowRight, ChevronDown, Github } from 'lucide-react'
 import { siteConfig } from '@/config/site'
-import { NAV_GROUPS, isGroupActive } from '@/config/navigation'
-import { getLocaleFromPathname, type Locale } from '@/lib/i18n'
+import { getNavGroups, isGroupActive } from '@/config/navigation'
+import { getLocaleFromPathname, localizedPath, type Locale } from '@/lib/i18n'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 
 /**
  * 站点外壳文案：中英各一份。
- * 英文版只展示已上线的英文页面，不展示中文工具链接。
+ * 桌面端分组下拉与移动端菜单均由 src/config/navigation.ts 单源驱动。
  */
 const HEADER_COPY = {
   zh: {
     brand: siteConfig.name,
     tagline: siteConfig.slogan,
     home: '首页',
-    allTools: '全部工具',
+    viewAllCategory: (label: string, count: number) => `查看全部${label}（${count}）`,
     githubAria: 'GitHub 源码仓库',
     githubLabel: 'GitHub 源码',
     toggleMenu: '切换菜单',
@@ -28,7 +28,7 @@ const HEADER_COPY = {
     brand: 'mihoyonb',
     tagline: 'Browser-based creative tools',
     home: 'Home',
-    allTools: 'All tools',
+    viewAllCategory: (label: string, count: number) => `All ${label} (${count})`,
     githubAria: 'GitHub source repository',
     githubLabel: 'GitHub source',
     toggleMenu: 'Toggle menu',
@@ -36,47 +36,38 @@ const HEADER_COPY = {
 } as const
 
 export function Header() {
-  const pathname = usePathname()
+  const pathname = usePathname() || '/'
   // 以当前路由推导语言（静态导出下无请求头可读，无 props 兜底）。
-  const locale: Locale = getLocaleFromPathname(pathname || '/')
+  const locale: Locale = getLocaleFromPathname(pathname)
   const copy = HEADER_COPY[locale]
-  const isEn = locale === 'en'
-
-  const homeHref = isEn ? '/' : '/zh'
-
-  // 英文站导航（只列已上线页面）
-  const enLinks: { href: string; label: string }[] = [
-    { href: '/', label: copy.home },
-    { href: '/ai-watermark-checker', label: 'AI Watermark Checker' },
-    { href: '/pindou', label: 'Bead Patterns' },
-    { href: '/#tools', label: copy.allTools },
-  ]
+  const homeHref = localizedPath(locale, '/')
+  const navGroups = getNavGroups(locale)
 
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  // 当前展开的分组下拉（label），同一时刻至多一组
+  // 当前展开的分组下拉（category key），同一时刻至多一组
   const [openGroup, setOpenGroup] = useState<string | null>(null)
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen)
   }
 
-  // 当前路由是否激活（首页需精确匹配，工具页按前缀匹配）
+  // 当前路由是否激活（首页需精确匹配，工具页/分类页按前缀匹配）
   const isActive = (href: string) =>
-    href === '/' || href === '/zh' ? pathname === href : pathname.startsWith(href)
+    href === '/' || href === '/zh'
+      ? pathname === href
+      : pathname === href || pathname.startsWith(`${href}/`)
 
   const navLinkClass = (active: boolean) =>
-    `text-sm font-medium transition-colors ${
+    `text-sm font-medium transition-colors whitespace-nowrap ${
       active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
     }`
 
   // 控制body滚动 - 仅在移动端菜单打开时禁用滚动
   useEffect(() => {
     if (isMenuOpen) {
-      // 保存原始的overflow值
       const originalOverflow = document.body.style.overflow
       document.body.style.overflow = 'hidden'
 
-      // 清理函数：恢复原始的overflow值
       return () => {
         document.body.style.overflow = originalOverflow || ''
       }
@@ -105,78 +96,80 @@ export function Header() {
             </span>
           </Link>
 
-          {/* 桌面端导航：中文为分组下拉，英文只列已上线页面；绝对定位精确居中 */}
-          <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center space-x-6">
-            {isEn ? (
-              enLinks.map((link) => (
-                <Link key={link.href} href={link.href} className={navLinkClass(isActive(link.href))}>
-                  {link.label}
-                </Link>
-              ))
-            ) : (
-              <>
-                <Link href="/zh" className={navLinkClass(isActive('/zh'))}>
-                  {copy.home}
-                </Link>
-                {NAV_GROUPS.map((group) => {
-                  const groupActive = isGroupActive(group, pathname)
-                  const isOpen = openGroup === group.label
-                  return (
-                    <div
-                      key={group.label}
-                      className="relative"
-                      onMouseEnter={() => setOpenGroup(group.label)}
-                      onMouseLeave={() => setOpenGroup(null)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Escape') setOpenGroup(null)
-                      }}
-                    >
-                      <button
-                        type="button"
-                        className={`flex items-center gap-1 ${navLinkClass(groupActive)}`}
-                        onClick={() => setOpenGroup(isOpen ? null : group.label)}
-                        aria-expanded={isOpen}
-                        aria-haspopup="true"
-                      >
-                        {group.label}
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                        />
-                      </button>
-                      {isOpen && (
-                        <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2">
-                          <div className="w-60 rounded-lg border bg-popover shadow-lg py-2">
-                            {group.tools.map((tool) => {
-                              const Icon = tool.icon
-                              return (
-                                <Link
-                                  key={tool.href}
-                                  href={tool.href}
-                                  onClick={() => setOpenGroup(null)}
-                                  className={`flex items-start gap-2.5 px-4 py-2 transition-colors ${
-                                    isActive(tool.href)
-                                      ? 'bg-accent text-foreground'
-                                      : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                                  }`}
-                                >
-                                  <Icon className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                                  <span>
-                                    <span className="block text-sm font-medium">{tool.name}</span>
-                                    <span className="block text-xs text-muted-foreground/80">
-                                      {tool.description}
-                                    </span>
-                                  </span>
-                                </Link>
-                              )
-                            })}
-                          </div>
-                        </div>
-                      )}
+          {/* 桌面端导航：中英文统一分组下拉；绝对定位精确居中 */}
+          <nav className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center space-x-4 lg:space-x-6">
+            <Link href={homeHref} className={navLinkClass(isActive(homeHref))}>
+              {copy.home}
+            </Link>
+            {navGroups.map((group) => {
+              const groupActive = isGroupActive(group, pathname)
+              const isOpen = openGroup === group.key
+              return (
+                <div
+                  key={group.key}
+                  className="relative"
+                  onMouseEnter={() => setOpenGroup(group.key)}
+                  onMouseLeave={() => setOpenGroup(null)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setOpenGroup(null)
+                  }}
+                >
+                  <button
+                    type="button"
+                    className={`flex items-center gap-1 ${navLinkClass(groupActive)}`}
+                    onClick={() => setOpenGroup(isOpen ? null : group.key)}
+                    aria-expanded={isOpen}
+                    aria-haspopup="true"
+                  >
+                    {group.label}
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2">
+                      <div className="w-72 rounded-lg border bg-popover shadow-lg py-2 max-h-[calc(100vh-5.5rem)] overflow-y-auto">
+                        <Link
+                          href={group.href}
+                          onClick={() => setOpenGroup(null)}
+                          className={`flex items-center justify-between px-4 py-2 mb-1 border-b text-xs font-semibold transition-colors ${
+                            isActive(group.href)
+                              ? 'text-foreground bg-accent/60'
+                              : 'text-primary hover:bg-accent'
+                          }`}
+                        >
+                          <span>{copy.viewAllCategory(group.label, group.tools.length)}</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                        {group.tools.map((tool) => {
+                          const Icon = tool.icon
+                          return (
+                            <Link
+                              key={tool.href}
+                              href={tool.href}
+                              onClick={() => setOpenGroup(null)}
+                              className={`flex items-start gap-2.5 px-4 py-2 transition-colors ${
+                                isActive(tool.href)
+                                  ? 'bg-accent text-foreground'
+                                  : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                              }`}
+                            >
+                              <Icon className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                              <span>
+                                <span className="block text-sm font-medium">{tool.name}</span>
+                                <span className="block text-xs text-muted-foreground/80">
+                                  {tool.description}
+                                </span>
+                              </span>
+                            </Link>
+                          )
+                        })}
+                      </div>
                     </div>
-                  )
-                })}
-              </>
-            )}
+                  )}
+                </div>
+              )
+            })}
           </nav>
 
           {/* 右侧：语言切换、GitHub 源码入口（桌面）与汉堡菜单按钮（移动） */}
@@ -221,76 +214,67 @@ export function Header() {
             className="md:hidden fixed inset-0 z-30 bg-black/20"
             onClick={() => setIsMenuOpen(false)}
             aria-hidden="true"
-            style={{ top: '64px' }} // 从header下方开始，避免覆盖整个页面
+            style={{ top: '64px' }}
           />
         )}
 
-        {/* 移动端导航菜单 - 全屏滑出式（中文按图片/视频/文案分组；英文只列已上线页面） */}
-        <div className={`md:hidden fixed inset-x-0 top-16 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/95 border-b transition-all duration-300 ease-in-out z-40 ${
-          isMenuOpen
-            ? 'translate-y-0 opacity-100'
-            : '-translate-y-full opacity-0 pointer-events-none'
-        }`}
-        style={{ maxHeight: 'calc(100vh - 64px)' }} // 限制最大高度，避免影响页面滚动
+        {/* 移动端导航菜单 - 全屏滑出式（中英文统一按四组分类渲染） */}
+        <div
+          className={`md:hidden fixed inset-x-0 top-16 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/95 border-b transition-all duration-300 ease-in-out z-40 ${
+            isMenuOpen
+              ? 'translate-y-0 opacity-100'
+              : '-translate-y-full opacity-0 pointer-events-none'
+          }`}
+          style={{ maxHeight: 'calc(100vh - 64px)' }}
         >
           <nav className="container mx-auto px-4 py-4 max-h-[calc(100vh-4rem)] overflow-y-auto">
-            {isEn ? (
-              <div className="flex flex-col space-y-1">
-                {enLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`flex items-center text-sm font-medium rounded-md px-3 py-2.5 transition-colors ${
-                      isActive(link.href)
-                        ? 'bg-accent text-foreground'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                    }`}
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <>
+            <div className="flex flex-col space-y-1">
+              <Link
+                href={homeHref}
+                className={`flex items-center text-sm font-medium rounded-md px-3 py-2.5 transition-colors ${
+                  isActive(homeHref)
+                    ? 'bg-accent text-foreground'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                {copy.home}
+              </Link>
+            </div>
+            {navGroups.map((group) => (
+              <div key={group.key} className="mt-4">
+                <Link
+                  href={group.href}
+                  onClick={() => setIsMenuOpen(false)}
+                  className="flex items-center justify-between px-3 py-1 mb-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <span>
+                    {group.label} · {group.tools.length}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
                 <div className="flex flex-col space-y-1">
-                  <Link
-                    href="/zh"
-                    className="flex items-center text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-md px-3 py-2.5 transition-colors"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    {copy.home}
-                  </Link>
+                  {group.tools.map((tool) => {
+                    const Icon = tool.icon
+                    return (
+                      <Link
+                        key={tool.href}
+                        href={tool.href}
+                        className={`flex items-center gap-3 text-sm font-medium rounded-md px-3 py-2.5 transition-colors ${
+                          isActive(tool.href)
+                            ? 'bg-accent text-foreground'
+                            : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                        }`}
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        <Icon className="w-4 h-4 flex-shrink-0" />
+                        {tool.name}
+                      </Link>
+                    )
+                  })}
                 </div>
-                {NAV_GROUPS.map((group) => (
-                  <div key={group.label} className="mt-4">
-                    <p className="px-3 mb-1 text-xs font-semibold text-muted-foreground/70">
-                      {group.label}
-                    </p>
-                    <div className="flex flex-col space-y-1">
-                      {group.tools.map((tool) => {
-                        const Icon = tool.icon
-                        return (
-                          <Link
-                            key={tool.href}
-                            href={tool.href}
-                            className={`flex items-center gap-3 text-sm font-medium rounded-md px-3 py-2.5 transition-colors ${
-                              isActive(tool.href)
-                                ? 'bg-accent text-foreground'
-                                : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                            }`}
-                            onClick={() => setIsMenuOpen(false)}
-                          >
-                            <Icon className="w-4 h-4 flex-shrink-0" />
-                            {tool.name}
-                          </Link>
-                        )
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </>
-            )}
+              </div>
+            ))}
 
             {/* 移动端 GitHub 入口与语言切换 */}
             <div className="mt-5 pt-4 border-t flex flex-wrap items-center gap-x-4 gap-y-2">
