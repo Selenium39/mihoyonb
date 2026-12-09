@@ -19,6 +19,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const english = [
     { path: '', priority: 1, changeFrequency: 'daily' as const },
+    { path: '/tools/image', priority: 0.85, changeFrequency: 'weekly' as const },
+    { path: '/tools/video', priority: 0.85, changeFrequency: 'weekly' as const },
+    { path: '/tools/audio', priority: 0.85, changeFrequency: 'weekly' as const },
+    { path: '/tools/text', priority: 0.85, changeFrequency: 'weekly' as const },
     { path: '/pindou', priority: 0.9, changeFrequency: 'weekly' as const },
     { path: '/image-combine', priority: 0.8, changeFrequency: 'weekly' as const },
     { path: '/screenshot-stitch', priority: 0.8, changeFrequency: 'weekly' as const },

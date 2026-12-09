@@ -204,6 +204,72 @@ export const siteConfig = {
       title: '隐私政策',
       description: '隐私政策，了解我们如何收集、使用和保护您的个人信息',
     },
+    categories: {
+      image: {
+        en: {
+          title: 'Free Online Image Tools – Compress, Crop, Stitch & Convert in Browser',
+          description:
+            '14 free browser-based image tools: batch compress, convert JPG/PNG/WebP, crop, stitch screenshots, split grids, add watermarks, generate QR codes, Perler bead patterns, and stamps. Zero uploads.',
+          keywords:
+            'online image tools,browser image editor,batch image compressor,image converter,screenshot stitcher,image splitter,perler bead pattern,qr code generator,no upload image tools',
+        },
+        zh: {
+          title: '免费在线图片工具合集：压缩、裁剪、拼接、去重长图与二维码',
+          description:
+            '14 款纯浏览器本地图片工具：批量压缩、JPG/PNG/WebP 互转、裁剪、截图拼接、九宫格切图、三联封面、批量加水印、尺寸适配、拼豆图纸、二维码生成识别与印章制作，图片不上传服务器。',
+          keywords:
+            '在线图片工具,图片处理工具合集,图片压缩,图片裁剪,截图拼接,长图切割,图片格式转换,拼豆图纸,二维码生成,纯浏览器图片工具',
+        },
+      },
+      video: {
+        en: {
+          title: 'Free Online Video Tools – Frame Extractor & Browser Teleprompter',
+          description:
+            'Privacy-first browser video tools for creators: extract crisp still frames from MP4/WebM videos frame by frame, or record smoother takes with a fullscreen mirror teleprompter. Runs 100% locally.',
+          keywords:
+            'online video tools,video frame extractor,capture video frames,online teleprompter,mirror teleprompter,browser video tools,no upload video tools',
+        },
+        zh: {
+          title: '免费在线视频工具合集：视频逐帧截帧与全屏镜像提词器',
+          description:
+            '专为自媒体与口播创作者打造的纯浏览器视频工具：支持本地视频逐帧截取高清画面并批量导出，以及全屏匀速滚动、支持反射玻璃水平镜像的在线提词器，视频与文稿均不上传。',
+          keywords:
+            '在线视频工具,视频截帧,逐帧截图,视频提取图片,在线提词器,镜像提词器,口播提词器,纯浏览器视频工具',
+        },
+      },
+      audio: {
+        en: {
+          title: 'Free Online Audio Tools – Trim, Merge, Split, Convert & Remove Silence',
+          description:
+            '5 browser-based audio editing tools for podcasts and voiceovers: strip long pauses automatically, trim on the waveform, merge clips with crossfades, split into ZIP chunks, and convert to MP3 or WAV locally.',
+          keywords:
+            'online audio tools,remove silence from audio,audio trimmer,audio merger,audio splitter,audio converter,mp3 wav converter,browser audio editor,no upload audio tools',
+        },
+        zh: {
+          title: '免费在线音频工具合集：去静音、剪切、合并、分割与格式转换',
+          description:
+            '5 款纯浏览器本地音频剪辑工具：自动检测并剪掉播客口播长停顿、波形精准剪切与淡入淡出、多段拼接与交叉淡化、按点或等分切段打包 ZIP，以及 MP3/WAV/OGG/M4A 本地互转。',
+          keywords:
+            '在线音频工具,音频剪辑在线,去除音频静音,音频剪切,音频合并,音频分割,音频格式转换,MP3转WAV,纯浏览器音频工具',
+        },
+      },
+      text: {
+        en: {
+          title: 'Free Online Text Tools – AI Watermark Checker, Redactor & Subtitles',
+          description:
+            '5 privacy-first text and copywriting tools in your browser: detect hidden AI Unicode watermarks, redact PII before prompting AI, scan ad copy for risky words, convert SRT/VTT subtitles, and render Markdown to PNG.',
+          keywords:
+            'online text tools,ai watermark checker,text redactor,pii redaction,subtitle converter,srt to vtt,markdown to image,sensitive word checker,browser text tools',
+        },
+        zh: {
+          title: '免费在线文案工具合集：AI 水印检测、文本脱敏、字幕与 Markdown 出图',
+          description:
+            '5 款纯浏览器本地文案与文本工具：检测清除零宽字符与隐藏水印、发给 AI 前一键脱敏并支持还原、广告法违禁词高亮检测、SRT/VTT 字幕处理与 Markdown 排版转高清图片，文本绝不上传。',
+          keywords:
+            '在线文案工具,文本处理工具,AI水印检测,文本脱敏,敏感词检测,字幕工具,SRT转VTT,Markdown转图片,纯浏览器文案工具',
+        },
+      },
+    },
   },
 }
 
