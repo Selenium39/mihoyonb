@@ -480,3 +480,366 @@ export function buildExportFilename(
   const safeBase = withoutExt.replace(/[\\/:*?"<>|]+/g, '_')
   return `${safeBase}-${suffix}.${ext}`
 }
+
+/** Format byte size for display (e.g. 1.42 MB, 320 KB) */
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
+  if (bytes < 1024) return `${Math.round(bytes)} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
+/** Linear-interpolation resampler to align PcmAudio tracks with differing sample rates */
+export function resamplePcm(pcm: PcmAudio, targetSampleRate: number): PcmAudio {
+  if (targetSampleRate <= 0 || pcm.sampleRate === targetSampleRate || pcm.length === 0) {
+    return pcm
+  }
+  const ratio = pcm.sampleRate / targetSampleRate
+  const newLength = Math.max(1, Math.round(pcm.length / ratio))
+  const channels = pcm.channels.map((src) => {
+    const out = new Float32Array(newLength)
+    const lastIdx = src.length - 1
+    for (let i = 0; i < newLength; i++) {
+      const pos = i * ratio
+      const idx = Math.floor(pos)
+      const frac = pos - idx
+      if (idx >= lastIdx) {
+        out[i] = src[lastIdx]
+      } else {
+        out[i] = src[idx] + (src[idx + 1] - src[idx]) * frac
+      }
+    }
+    return out
+  })
+  return {
+    sampleRate: targetSampleRate,
+    numberOfChannels: pcm.numberOfChannels,
+    length: newLength,
+    channels,
+  }
+}
+
+/** Normalize channel count (mono->stereo duplicates ch0; multi-channel->target slices) */
+export function matchChannels(pcm: PcmAudio, targetChannels: number): PcmAudio {
+  const target = Math.max(1, Math.min(2, targetChannels))
+  if (pcm.numberOfChannels === target) return pcm
+
+  if (target === 1) {
+    // Downmix to mono by averaging channels
+    const out = new Float32Array(pcm.length)
+    const numCh = pcm.numberOfChannels
+    for (let i = 0; i < pcm.length; i++) {
+      let sum = 0
+      for (let ch = 0; ch < numCh; ch++) {
+        sum += pcm.channels[ch][i]
+      }
+      out[i] = sum / numCh
+    }
+    return {
+      sampleRate: pcm.sampleRate,
+      numberOfChannels: 1,
+      length: pcm.length,
+      channels: [out],
+    }
+  }
+
+  // target === 2
+  if (pcm.numberOfChannels === 1) {
+    return {
+      sampleRate: pcm.sampleRate,
+      numberOfChannels: 2,
+      length: pcm.length,
+      channels: [new Float32Array(pcm.channels[0]), new Float32Array(pcm.channels[0])],
+    }
+  }
+
+  return {
+    sampleRate: pcm.sampleRate,
+    numberOfChannels: 2,
+    length: pcm.length,
+    channels: [new Float32Array(pcm.channels[0]), new Float32Array(pcm.channels[1])],
+  }
+}
+
+export type MergeTransitionMode = 'concat' | 'crossfade'
+
+export interface MergeOptions {
+  mode: MergeTransitionMode
+  /** Crossfade overlap in seconds (0..5), used when mode === 'crossfade' */
+  crossfadeSec: number
+  /** Silence gap inserted between adjacent tracks in seconds (0..3), used when mode === 'concat' */
+  gapSec: number
+}
+
+/**
+ * Predict total merged duration (in seconds) given track durations and merge options.
+ * Matches the exact overlap clamping performed by mergePcmAudio.
+ */
+export function estimateMergedDuration(durationsSec: number[], options: MergeOptions): number {
+  if (durationsSec.length === 0) return 0
+  if (durationsSec.length === 1) return Math.max(0, durationsSec[0])
+
+  const gapSec = options.mode === 'concat' ? Math.max(0, Math.min(3, options.gapSec)) : 0
+  const cfSec = options.mode === 'crossfade' ? Math.max(0, Math.min(5, options.crossfadeSec)) : 0
+
+  let total = durationsSec[0]
+  for (let i = 1; i < durationsSec.length; i++) {
+    const prevDur = durationsSec[i - 1]
+    const currDur = durationsSec[i]
+    if (options.mode === 'crossfade' && cfSec > 0) {
+      const overlap = Math.min(cfSec, prevDur / 2, currDur / 2)
+      total += currDur - overlap
+    } else {
+      total += gapSec + currDur
+    }
+  }
+  return Math.max(0, total)
+}
+
+/**
+ * Merge multiple PcmAudio tracks into a single PcmAudio.
+ * - Normalizes sample rate & channel count (mono/stereo) automatically.
+ * - Supports direct concatenation (with optional 0-3s silence gap and 1ms anti-click micro-fade)
+ *   or equal-power (cosine/sine) crossfade (0-5s) for smooth, pop-free transitions.
+ */
+export function mergePcmAudio(tracks: PcmAudio[], options: MergeOptions): PcmAudio {
+  if (tracks.length === 0) {
+    throw new Error('At least one audio track is required')
+  }
+  if (tracks.length === 1) {
+    const single = tracks[0]
+    return {
+      sampleRate: single.sampleRate,
+      numberOfChannels: single.numberOfChannels,
+      length: single.length,
+      channels: single.channels.map((ch) => new Float32Array(ch)),
+    }
+  }
+
+  const targetSampleRate = Math.max(...tracks.map((t) => t.sampleRate))
+  const targetChannels = Math.min(2, Math.max(...tracks.map((t) => t.numberOfChannels)))
+
+  const normalized = tracks.map((t) =>
+    matchChannels(resamplePcm(t, targetSampleRate), targetChannels),
+  )
+
+  const gapSamples =
+    options.mode === 'concat'
+      ? Math.round(Math.max(0, Math.min(3, options.gapSec)) * targetSampleRate)
+      : 0
+  const reqCrossfadeSamples =
+    options.mode === 'crossfade'
+      ? Math.round(Math.max(0, Math.min(5, options.crossfadeSec)) * targetSampleRate)
+      : 0
+
+  // Compute start offset for each track in the output buffer
+  const startOffsets: number[] = [0]
+  const overlaps: number[] = [] // overlap[i] is overlap between track i and track i+1
+  let cursor = normalized[0].length
+
+  for (let i = 1; i < normalized.length; i++) {
+    const prevLen = normalized[i - 1].length
+    const currLen = normalized[i].length
+    if (options.mode === 'crossfade' && reqCrossfadeSamples > 0) {
+      const overlap = Math.min(reqCrossfadeSamples, Math.floor(prevLen / 2), Math.floor(currLen / 2))
+      overlaps.push(overlap)
+      const start = cursor - overlap
+      startOffsets.push(start)
+      cursor = start + currLen
+    } else {
+      overlaps.push(0)
+      const start = cursor + gapSamples
+      startOffsets.push(start)
+      cursor = start + currLen
+    }
+  }
+
+  const totalLength = cursor
+  if (totalLength / targetSampleRate > MAX_AUDIO_DURATION_SEC) {
+    throw new Error('Merged audio exceeds maximum duration limit')
+  }
+
+  const microFade = Math.min(Math.round(targetSampleRate * 0.001), 48)
+  const outChannels = Array.from({ length: targetChannels }, () => new Float32Array(totalLength))
+
+  for (let tIdx = 0; tIdx < normalized.length; tIdx++) {
+    const track = normalized[tIdx]
+    const offset = startOffsets[tIdx]
+    const prevOverlap = tIdx > 0 ? overlaps[tIdx - 1] : 0
+    const nextOverlap = tIdx < normalized.length - 1 ? overlaps[tIdx] : 0
+
+    for (let ch = 0; ch < targetChannels; ch++) {
+      const src = track.channels[ch]
+      const dst = outChannels[ch]
+
+      // 1. Leading crossfade-in region (additive onto previous track's faded tail)
+      if (prevOverlap > 0) {
+        for (let i = 0; i < prevOverlap; i++) {
+          const ratio = prevOverlap > 1 ? i / (prevOverlap - 1) : 1
+          const gainIn = Math.sin(ratio * Math.PI * 0.5)
+          dst[offset + i] += src[i] * gainIn
+        }
+      }
+
+      // 2. Middle untouched body
+      const bodyStart = prevOverlap
+      const bodyEnd = track.length - nextOverlap
+      if (bodyEnd > bodyStart) {
+        dst.set(src.subarray(bodyStart, bodyEnd), offset + bodyStart)
+
+        // Apply tiny 1ms anti-click micro-fade on direct-concat splice boundaries
+        if (options.mode === 'concat' && gapSamples === 0) {
+          const bodyLen = bodyEnd - bodyStart
+          const fadeLen = Math.min(microFade, Math.floor(bodyLen / 2))
+          if (fadeLen > 1) {
+            if (tIdx > 0) {
+              for (let i = 0; i < fadeLen; i++) {
+                dst[offset + bodyStart + i] *= i / fadeLen
+              }
+            }
+            if (tIdx < normalized.length - 1) {
+              for (let i = 0; i < fadeLen; i++) {
+                dst[offset + bodyEnd - 1 - i] *= i / fadeLen
+              }
+            }
+          }
+        }
+      }
+
+      // 3. Trailing crossfade-out region (written fresh, next track will add to it)
+      if (nextOverlap > 0) {
+        const tailStart = track.length - nextOverlap
+        for (let i = 0; i < nextOverlap; i++) {
+          const ratio = nextOverlap > 1 ? i / (nextOverlap - 1) : 1
+          const gainOut = Math.cos(ratio * Math.PI * 0.5)
+          dst[offset + tailStart + i] = src[tailStart + i] * gainOut
+        }
+      }
+    }
+  }
+
+  // Soft-clamp just in case equal-power sum of loud correlated signals exceeds ±1
+  for (let ch = 0; ch < targetChannels; ch++) {
+    const dst = outChannels[ch]
+    for (let i = 0; i < totalLength; i++) {
+      if (dst[i] > 1) dst[i] = 1
+      else if (dst[i] < -1) dst[i] = -1
+    }
+  }
+
+  return {
+    sampleRate: targetSampleRate,
+    numberOfChannels: targetChannels,
+    length: totalLength,
+    channels: outChannels,
+  }
+}
+
+export interface SplitSegment {
+  /** 1-based segment index */
+  index: number
+  startSec: number
+  endSec: number
+  durationSec: number
+  pcm: PcmAudio
+}
+
+/** Compute split points to divide duration into `count` equal segments */
+export function computeEqualSplitPoints(durationSec: number, count: number): number[] {
+  const n = Math.floor(count)
+  if (!Number.isFinite(durationSec) || durationSec <= 0 || n < 2) return []
+  const points: number[] = []
+  for (let i = 1; i < n; i++) {
+    points.push((durationSec * i) / n)
+  }
+  return points
+}
+
+/** Compute split points every `chunkSec` seconds */
+export function computeFixedDurationSplitPoints(durationSec: number, chunkSec: number): number[] {
+  if (!Number.isFinite(durationSec) || durationSec <= 0 || !Number.isFinite(chunkSec) || chunkSec <= 0.05) {
+    return []
+  }
+  const points: number[] = []
+  let t = chunkSec
+  while (t < durationSec - 0.02) {
+    points.push(t)
+    t += chunkSec
+    // Safety cap to avoid generating thousands of tiny segments
+    if (points.length >= 200) break
+  }
+  return points
+}
+
+/**
+ * Split PcmAudio at the given split points (in seconds).
+ * Points are sorted, deduplicated, and clamped strictly inside (0, duration).
+ */
+export function splitPcmByPoints(pcm: PcmAudio, splitPointsSec: number[]): SplitSegment[] {
+  const duration = getDuration(pcm)
+  if (pcm.length === 0 || duration <= 0) return []
+
+  const sampleBoundaries: number[] = [0]
+  const sorted = [...splitPointsSec]
+    .filter((t) => Number.isFinite(t) && t > 0 && t < duration)
+    .sort((a, b) => a - b)
+
+  for (const t of sorted) {
+    const sample = clampSample(t * pcm.sampleRate, pcm.length)
+    if (sample > sampleBoundaries[sampleBoundaries.length - 1] && sample < pcm.length) {
+      sampleBoundaries.push(sample)
+    }
+  }
+  sampleBoundaries.push(pcm.length)
+
+  const segments: SplitSegment[] = []
+  for (let i = 0; i < sampleBoundaries.length - 1; i++) {
+    const startSample = sampleBoundaries[i]
+    const endSample = sampleBoundaries[i + 1]
+    const len = endSample - startSample
+    if (len <= 0) continue
+
+    const channels = pcm.channels.map((ch) => ch.slice(startSample, endSample))
+    const startSec = startSample / pcm.sampleRate
+    const endSec = endSample / pcm.sampleRate
+    segments.push({
+      index: segments.length + 1,
+      startSec,
+      endSec,
+      durationSec: len / pcm.sampleRate,
+      pcm: {
+        sampleRate: pcm.sampleRate,
+        numberOfChannels: pcm.numberOfChannels,
+        length: len,
+        channels,
+      },
+    })
+  }
+
+  return segments
+}
+
+function formatTimeForFilename(seconds: number): string {
+  const clamped = Math.max(0, Number.isFinite(seconds) ? seconds : 0)
+  const totalMs = Math.round(clamped * 1000)
+  const mins = Math.floor(totalMs / 60000)
+  const secs = Math.floor((totalMs % 60000) / 1000)
+  const ms = totalMs % 1000
+  return `${String(mins).padStart(2, '0')}m${String(secs).padStart(2, '0')}s${String(ms).padStart(3, '0')}`
+}
+
+/** Build split segment filename with 1-based padded index and time range */
+export function buildSplitSegmentFilename(
+  originalName: string,
+  index: number,
+  totalCount: number,
+  startSec: number,
+  endSec: number,
+  ext: 'wav' | 'mp3',
+): string {
+  const withoutExt = originalName.replace(/\.[^.]+$/, '').trim() || 'audio'
+  const safeBase = withoutExt.replace(/[\\/:*?"<>|]+/g, '_')
+  const padWidth = Math.max(2, String(totalCount).length)
+  const idxStr = String(index).padStart(padWidth, '0')
+  return `${safeBase}-part${idxStr}-${formatTimeForFilename(startSec)}_${formatTimeForFilename(endSec)}.${ext}`
+}

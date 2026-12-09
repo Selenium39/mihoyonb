@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -26,8 +27,9 @@ import {
   MessageCircle,
   BookOpen,
   Layers,
+  ArrowRight,
 } from 'lucide-react'
-import { type Locale } from '@/lib/i18n'
+import { localizedPath, type Locale } from '@/lib/i18n'
 import {
   computeSlices,
   downloadBlob,
@@ -689,6 +691,27 @@ export default function ImageSplitTool({ locale }: ImageSplitToolProps) {
                 </CardContent>
               </Card>
             )}
+
+            {/* 与 /triple-cover 互链卡片 */}
+            <Card className="border-dashed bg-muted/20">
+              <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold flex items-center gap-1.5 text-foreground">
+                    <Columns size={15} className="text-primary" />
+                    {copy.crossLink.title}
+                  </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {copy.crossLink.description}
+                  </p>
+                </div>
+                <Button asChild variant="outline" size="sm" className="flex-shrink-0 text-xs">
+                  <Link href={localizedPath(locale, '/triple-cover')}>
+                    {copy.crossLink.cta}
+                    <ArrowRight size={13} className="ml-1" />
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </div>
 

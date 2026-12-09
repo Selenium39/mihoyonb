@@ -34,6 +34,15 @@ export type ToolId =
   | 'screenshot_stitch'
   | 'remove_silence'
   | 'audio_trimmer'
+  | 'audio_merge'
+  | 'audio_split'
+  | 'audio_convert'
+  | 'image_compress'
+  | 'image_convert'
+  | 'image_crop'
+  | 'qr_decode'
+  | 'teleprompter'
+  | 'triple_cover'
 
 /** 核心处理动作完成（转换/切割/截帧/检测等），在动作成功后调用 */
 export function trackToolUse(tool: ToolId, action?: string, props?: UmamiProps) {

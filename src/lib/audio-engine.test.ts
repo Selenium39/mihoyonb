@@ -4,12 +4,19 @@ import {
   applyFade,
   applyRemoveSilence,
   buildExportFilename,
+  buildSplitSegmentFilename,
+  computeEqualSplitPoints,
+  computeFixedDurationSplitPoints,
   computePeaks,
   computeRms,
   detectSilence,
+  estimateMergedDuration,
+  formatBytes,
   getDuration,
+  mergePcmAudio,
   muteRange,
   pushUndoSnapshot,
+  splitPcmByPoints,
   trimDelete,
   trimKeep,
   type PcmAudio,
@@ -255,5 +262,146 @@ describe('helpers: peaks, undo cap, filename', () => {
 
     assert.equal(buildExportFilename('podcast ep1.m4a', 'trimmed', 'mp3'), 'podcast ep1-trimmed.mp3')
     assert.equal(buildExportFilename('clip.wav', 'no-silence', 'wav'), 'clip-no-silence.wav')
+    assert.equal(formatBytes(512), '512 B')
+    assert.equal(formatBytes(2048), '2.0 KB')
+    assert.equal(formatBytes(1.5 * 1024 * 1024), '1.50 MB')
+  })
+})
+
+describe('audio-engine: mergePcmAudio', () => {
+  it('merges 3 heterogeneous tracks (different sample rates & channels) with concat + gap', () => {
+    const t1 = buildSyntheticAudio([{ durationSec: 2.0, amplitude: 0.4, freqHz: 330 }], 44100, 1)
+    const t2 = buildSyntheticAudio([{ durationSec: 3.0, amplitude: 0.4, freqHz: 440 }], 48000, 2)
+    const t3 = buildSyntheticAudio([{ durationSec: 1.5, amplitude: 0.4, freqHz: 550 }], 22050, 1)
+
+    // Direct concat (no gap)
+    const mergedNoGap = mergePcmAudio([t1, t2, t3], { mode: 'concat', crossfadeSec: 0, gapSec: 0 })
+    assert.equal(mergedNoGap.sampleRate, 48000)
+    assert.equal(mergedNoGap.numberOfChannels, 2)
+    assert.ok(
+      Math.abs(getDuration(mergedNoGap) - 6.5) < 0.01,
+      `Expected ~6.5s, got ${getDuration(mergedNoGap)}`,
+    )
+
+    // Concat with 1.0s gap between tracks (2 gaps = +2.0s => 8.5s)
+    const mergedGap = mergePcmAudio([t1, t2, t3], { mode: 'concat', crossfadeSec: 0, gapSec: 1.0 })
+    assert.ok(
+      Math.abs(getDuration(mergedGap) - 8.5) < 0.01,
+      `Expected ~8.5s, got ${getDuration(mergedGap)}`,
+    )
+    // Verify silence inside first gap (around 2.5s)
+    const gapStart = Math.round(2.1 * mergedGap.sampleRate)
+    const gapEnd = Math.round(2.9 * mergedGap.sampleRate)
+    assert.equal(computeRms(mergedGap, gapStart, gapEnd), 0)
+  })
+
+  it('merges 3 tracks with crossfade: accurate duration and pop-free transition', () => {
+    const t1 = buildSyntheticAudio([{ durationSec: 3.0, amplitude: 0.4, freqHz: 300 }], 44100, 2)
+    const t2 = buildSyntheticAudio([{ durationSec: 4.0, amplitude: 0.4, freqHz: 440 }], 48000, 1)
+    const t3 = buildSyntheticAudio([{ durationSec: 2.5, amplitude: 0.4, freqHz: 520 }], 44100, 2)
+
+    const opts = { mode: 'crossfade' as const, crossfadeSec: 1.0, gapSec: 0 }
+    const expected = estimateMergedDuration([3.0, 4.0, 2.5], opts) // 9.5 - 2.0 = 7.5s
+    assert.ok(Math.abs(expected - 7.5) < 0.001)
+
+    const merged = mergePcmAudio([t1, t2, t3], opts)
+    const actualDur = getDuration(merged)
+    assert.ok(
+      Math.abs(actualDur - expected) < 0.01,
+      `Expected ${expected}s, got ${actualDur}s`,
+    )
+
+    // Check continuity around the first crossfade region [2.0s .. 3.0s]:
+    // No abrupt sample-to-sample jump > 0.15 (sine waves at <=520Hz/48kHz change < 0.03 per sample)
+    const checkStart = Math.round(1.95 * merged.sampleRate)
+    const checkEnd = Math.round(3.05 * merged.sampleRate)
+    let maxStep = 0
+    for (let i = checkStart + 1; i < checkEnd; i++) {
+      const diff = Math.abs(merged.channels[0][i] - merged.channels[0][i - 1])
+      if (diff > maxStep) maxStep = diff
+    }
+    assert.ok(maxStep < 0.15, `Detected click/discontinuity in crossfade: maxStep=${maxStep}`)
+  })
+})
+
+describe('audio-engine: splitPcmByPoints', () => {
+  it('splits into 4 segments by time points with <50ms accuracy', () => {
+    const src = buildSyntheticAudio([{ durationSec: 10.0, amplitude: 0.5 }], 44100, 2)
+    const points = [2.0, 5.25, 7.5]
+    const segments = splitPcmByPoints(src, points)
+
+    assert.equal(segments.length, 4)
+    const expectedDurs = [2.0, 3.25, 2.25, 2.5]
+    segments.forEach((seg, idx) => {
+      assert.equal(seg.index, idx + 1)
+      assert.ok(
+        Math.abs(seg.durationSec - expectedDurs[idx]) < 0.005,
+        `Segment ${idx + 1} expected ${expectedDurs[idx]}s, got ${seg.durationSec}s`,
+      )
+      assert.ok(Math.abs(getDuration(seg.pcm) - expectedDurs[idx]) < 0.005)
+    })
+  })
+
+  it('computes equal N-part and fixed-duration split points and formats filenames', () => {
+    const eq = computeEqualSplitPoints(12, 4)
+    assert.deepEqual(eq, [3, 6, 9])
+
+    const fixed = computeFixedDurationSplitPoints(10, 3)
+    assert.deepEqual(fixed, [3, 6, 9])
+
+    const fname = buildSplitSegmentFilename('interview.mp3', 2, 4, 2.0, 5.25, 'mp3')
+    assert.equal(fname, 'interview-part02-00m02s000_00m05s250.mp3')
+  })
+
+  it('formats split segment filenames with millisecond precision and proper carry', () => {
+    // N=3 equal split on 4s audio
+    const src4s = buildSyntheticAudio([{ durationSec: 4.0, amplitude: 0.5 }], 44100, 1)
+    const eq3Points = computeEqualSplitPoints(getDuration(src4s), 3)
+    const eq3Segments = splitPcmByPoints(src4s, eq3Points)
+    assert.equal(eq3Segments.length, 3)
+    const eq3Names = eq3Segments.map((seg) =>
+      buildSplitSegmentFilename('tone4.mp3', seg.index, eq3Segments.length, seg.startSec, seg.endSec, 'mp3'),
+    )
+    assert.deepEqual(eq3Names, [
+      'tone4-part01-00m00s000_00m01s333.mp3',
+      'tone4-part02-00m01s333_00m02s667.mp3',
+      'tone4-part03-00m02s667_00m04s000.mp3',
+    ])
+
+    // N=2 equal split on 4s audio
+    const eq2Points = computeEqualSplitPoints(getDuration(src4s), 2)
+    const eq2Segments = splitPcmByPoints(src4s, eq2Points)
+    assert.equal(eq2Segments.length, 2)
+    const eq2Names = eq2Segments.map((seg) =>
+      buildSplitSegmentFilename('tone4.wav', seg.index, eq2Segments.length, seg.startSec, seg.endSec, 'wav'),
+    )
+    assert.deepEqual(eq2Names, [
+      'tone4-part01-00m00s000_00m02s000.wav',
+      'tone4-part02-00m02s000_00m04s000.wav',
+    ])
+
+    // Point split at 1.5s
+    const ptSegments = splitPcmByPoints(src4s, [1.5])
+    assert.equal(ptSegments.length, 2)
+    assert.equal(
+      buildSplitSegmentFilename('clip.mp3', ptSegments[0].index, ptSegments.length, ptSegments[0].startSec, ptSegments[0].endSec, 'mp3'),
+      'clip-part01-00m00s000_00m01s500.mp3',
+    )
+    assert.equal(
+      buildSplitSegmentFilename('clip.mp3', ptSegments[1].index, ptSegments.length, ptSegments[1].startSec, ptSegments[1].endSec, 'mp3'),
+      'clip-part02-00m01s500_00m04s000.mp3',
+    )
+
+    // Carry-over at 59.9996s -> 01m00s000 and multi-minute formatting (83.45s -> 01m23s450)
+    assert.equal(
+      buildSplitSegmentFilename('carry.mp3', 1, 2, 59.9996, 83.45, 'mp3'),
+      'carry-part01-01m00s000_01m23s450.mp3',
+    )
+
+    // Negative and non-finite inputs clamped to 0
+    assert.equal(
+      buildSplitSegmentFilename('edge.wav', 1, 1, -2.5, Number.NaN, 'wav'),
+      'edge-part01-00m00s000_00m00s000.wav',
+    )
   })
 })

@@ -75,6 +75,11 @@ export interface ImageSplitCopy {
     sliceAlt: (index: number) => string
     downloadTitle: (index: number) => string
   }
+  crossLink: {
+    title: string
+    description: string
+    cta: string
+  }
   features: {
     sectionTitle: string
     items: ReadonlyArray<{ title: string; description: string }>
@@ -165,6 +170,12 @@ const ZH: ImageSplitCopy = {
     count: (count) => `共 ${count} 片`,
     sliceAlt: (index) => `切片 ${index}`,
     downloadTitle: (index) => `下载切片 ${index}`,
+  },
+  crossLink: {
+    title: '要做抖音 / 小红书 / B站主页三联封面？',
+    description:
+      '试试专用「三联封面制作」工具：内置 16:9、4:3、3:4 比例预设、三等分竖线引导与拖拽缩放取景，实时预览三格成图效果。',
+    cta: '前往三联封面制作',
   },
   features: {
     sectionTitle: '功能特性',
@@ -319,6 +330,12 @@ const EN: ImageSplitCopy = {
     count: (count) => `${count} slice${count === 1 ? '' : 's'}`,
     sliceAlt: (index) => `Slice ${index}`,
     downloadTitle: (index) => `Download slice ${index}`,
+  },
+  crossLink: {
+    title: 'Making a 3-panel profile triple cover?',
+    description:
+      'Try our dedicated Triple Cover Maker with 16:9, 4:3, and 3:4 presets, live 3-column guides, and interactive pan & zoom framing.',
+    cta: 'Open Triple Cover Maker',
   },
   features: {
     sectionTitle: 'Features',
