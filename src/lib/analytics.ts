@@ -43,6 +43,7 @@ export type ToolId =
   | 'qr_decode'
   | 'teleprompter'
   | 'triple_cover'
+  | 'text_match_cut'
 
 /** 核心处理动作完成（转换/切割/截帧/检测等），在动作成功后调用 */
 export function trackToolUse(tool: ToolId, action?: string, props?: UmamiProps) {

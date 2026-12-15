@@ -23,6 +23,7 @@ mihoyonb (原牛) is an open-source collection of client-side tools for images, 
 | Markdown to Image | `/markdown-to-image` | `/zh/markdown-to-image` | Renders Markdown into a shareable PNG with live preview and custom themes. |
 | QR Code Generator | `/qr-code` | `/zh/qr-code` | Generates customizable QR codes with colors, a center logo and transparent-background export. |
 | Video Frame Extractor | `/video-frame` | `/zh/video-frame` | Captures still frames from a video frame by frame, with keyboard shortcuts and single or batch export. |
+| Text Match Cut | `/text-match-cut` | `/zh/text-match-cut` | Turns one sentence into a text match cut video: the anchor word is measured on every cut and locked to the frame center, with 7 procedural newspaper / magazine / book / terminal / CJK layouts and 1080p MP4 export. |
 | Subtitle Converter | `/subtitle-tools` | `/zh/subtitle-tools` | Converts SRT/VTT, shifts timing, merges subtitle files and cleans up formatting. |
 
 Legal pages are available at `/privacy`, `/terms` (English) and `/zh/privacy`, `/zh/terms` (Chinese).
@@ -40,7 +41,7 @@ Legal pages are available at `/privacy`, `/terms` (English) and `/zh/privacy`, `
 - **Framework:** Next.js 14 (App Router)
 - **Language:** TypeScript
 - **UI:** React 18, Radix UI primitives, Tailwind CSS, Lucide icons
-- **Rendering/export:** html2canvas-pro, marked, qrcode, JSZip
+- **Rendering/export:** html2canvas-pro, marked, qrcode, JSZip, mediabunny (MP4 muxing for the WebCodecs export, loaded on demand)
 - **Package manager:** pnpm 10
 
 ## Getting started

@@ -6,6 +6,7 @@ import {
   EyeOff,
   FileImage,
   FileText,
+  Clapperboard,
   Film,
   Layers,
   LayoutGrid,
@@ -296,6 +297,19 @@ export const TOOL_CATEGORIES: readonly ToolCategoryDefinition[] = [
         iconClass: 'text-violet-600',
         keywords:
           'teleprompter prompter script scroll mirror speech video recording 提词器 在线提词器 口播提词 镜像提词 直播提词',
+      },
+      {
+        slug: 'text-match-cut',
+        name: { zh: '文字匹配剪辑', en: 'Text Match Cut' },
+        description: {
+          zh: '一句话生成锚点词锁定画面中心的匹配剪辑视频',
+          en: 'Turn one sentence into a text match cut video with a pixel-locked anchor',
+        },
+        icon: Clapperboard,
+        chipClass: 'bg-fuchsia-100',
+        iconClass: 'text-fuchsia-700',
+        keywords:
+          'text match cut video generator newspaper highlight effect anchor word 文字匹配剪辑 报纸高亮效果 锚点词 匹配剪辑视频',
       },
     ],
   },

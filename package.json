@@ -27,6 +27,7 @@
     "jszip": "^3.10.2",
     "lucide-react": "^0.294.0",
     "marked": "^16.1.2",
+    "mediabunny": "^1.66.7",
     "next": "14.0.3",
     "qrcode": "^1.5.4",
     "react": "^18",

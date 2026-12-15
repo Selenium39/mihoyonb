@@ -37,6 +37,7 @@ export const TRANSLATED_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ['/zh/image-crop', '/image-crop'],
   ['/zh/qr-decode', '/qr-decode'],
   ['/zh/teleprompter', '/teleprompter'],
+  ['/zh/text-match-cut', '/text-match-cut'],
   ['/zh/triple-cover', '/triple-cover'],
   ['/zh/tools/image', '/tools/image'],
   ['/zh/tools/video', '/tools/video'],

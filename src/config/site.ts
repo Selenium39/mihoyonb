@@ -102,6 +102,13 @@ export const siteConfig = {
       description: '免费在线提词器：支持全屏匀速滚动、多档速度与字号行距调节、反射玻璃水平镜像模式与本地草稿自动保存，适合口播、直播与短视频录制。',
       keywords: '在线提词器,网页提词器,免费提词器,镜像提词器,口播提词器,全屏提词器,视频录制提词',
     },
+    textMatchCut: {
+      title: '文字匹配剪辑：锚点词锁定画面中心的报纸高亮视频',
+      description:
+        '免费在线文字匹配剪辑工具：输入一句话、点选锚点词，导出 1080p MP4，锚点词在每一刀都精确锁定画面中心。7 套程序化版式（英文报纸、杂志、书籍、终端、中日韩报纸），荧光笔高亮，无水印，无需登录，全程本地不上传。',
+      keywords:
+        '文字匹配剪辑,text match cut,报纸高亮效果,锚点词视频,文字匹配剪辑视频,免费视频生成,无水印,本地处理',
+    },
     videoFrame: {
       title: '视频截帧',
       description: '在线从视频中截取帧保存为图片，支持逐帧查看与批量导出，纯浏览器本地处理，视频不上传服务器，免费使用',
@@ -223,18 +230,18 @@ export const siteConfig = {
       },
       video: {
         en: {
-          title: 'Free Online Video Tools – Frame Extractor & Browser Teleprompter',
+          title: 'Free Online Video Tools – Frame Extractor, Teleprompter & Text Match Cut',
           description:
-            'Privacy-first browser video tools for creators: extract crisp still frames from MP4/WebM videos frame by frame, or record smoother takes with a fullscreen mirror teleprompter. Runs 100% locally.',
+            'Privacy-first browser video tools for creators: extract crisp still frames from MP4/WebM videos frame by frame, record smoother takes with a fullscreen mirror teleprompter, or turn one sentence into a text match cut video with a pixel-locked anchor word. Runs 100% locally.',
           keywords:
-            'online video tools,video frame extractor,capture video frames,online teleprompter,mirror teleprompter,browser video tools,no upload video tools',
+            'online video tools,video frame extractor,capture video frames,online teleprompter,mirror teleprompter,text match cut video generator,newspaper highlight effect,browser video tools,no upload video tools',
         },
         zh: {
-          title: '免费在线视频工具合集：视频逐帧截帧与全屏镜像提词器',
+          title: '免费在线视频工具合集：视频截帧、镜像提词器与文字匹配剪辑',
           description:
-            '专为自媒体与口播创作者打造的纯浏览器视频工具：支持本地视频逐帧截取高清画面并批量导出，以及全屏匀速滚动、支持反射玻璃水平镜像的在线提词器，视频与文稿均不上传。',
+            '专为自媒体与口播创作者打造的纯浏览器视频工具：支持本地视频逐帧截取高清画面并批量导出，全屏匀速滚动、支持反射玻璃水平镜像的在线提词器，以及一句话生成锚点词锁定画面中心的文字匹配剪辑视频，视频与文稿均不上传。',
           keywords:
-            '在线视频工具,视频截帧,逐帧截图,视频提取图片,在线提词器,镜像提词器,口播提词器,纯浏览器视频工具',
+            '在线视频工具,视频截帧,逐帧截图,视频提取图片,在线提词器,镜像提词器,口播提词器,文字匹配剪辑,text match cut,纯浏览器视频工具',
         },
       },
       audio: {

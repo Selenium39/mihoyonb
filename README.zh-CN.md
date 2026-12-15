@@ -23,6 +23,7 @@ mihoyonb（原牛）是一个开源的纯前端工具集，覆盖图片、视频
 | Markdown 转图片 | `/markdown-to-image` | `/zh/markdown-to-image` | 把 Markdown 渲染成可分享的 PNG，支持实时预览和自定义主题。 |
 | 二维码生成 | `/qr-code` | `/zh/qr-code` | 自定义颜色、中心 Logo 和透明背景，导出高清二维码。 |
 | 视频截帧 | `/video-frame` | `/zh/video-frame` | 在浏览器中逐帧截取视频画面，支持快捷键和单张/批量导出。 |
+| 文字匹配剪辑 | `/text-match-cut` | `/zh/text-match-cut` | 一句话生成文字匹配剪辑视频：锚点词每一刀都重新量宽并锁定画面中心，7 套程序化报纸 / 杂志 / 书籍 / 终端 / 中日韩版式，导出 1080p MP4。 |
 | 字幕工具 | `/subtitle-tools` | `/zh/subtitle-tools` | SRT/VTT 互转、时间轴平移、字幕合并与清理。 |
 
 法律页：英文为 `/privacy`、`/terms`，中文为 `/zh/privacy`、`/zh/terms`。
@@ -40,7 +41,7 @@ mihoyonb（原牛）是一个开源的纯前端工具集，覆盖图片、视频
 - **框架**：Next.js 14（App Router）
 - **语言**：TypeScript
 - **UI**：React 18、Radix UI、Tailwind CSS、Lucide 图标
-- **渲染/导出**：html2canvas-pro、marked、qrcode、JSZip
+- **渲染/导出**：html2canvas-pro、marked、qrcode、JSZip、mediabunny（WebCodecs 导出的 MP4 封装，按需加载）
 - **包管理器**：pnpm 10
 
 ## 快速开始
