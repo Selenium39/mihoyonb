@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/image-compress')
 const ZH_URL = getPageUrl('/zh/image-compress')
 
-const TITLE = 'Free Online Image Compressor – Compress JPG, PNG, WebP in Browser'
+const TITLE = 'Free Online Image Compressor – Compress JPG, PNG, WebP in Browser, No Upload, No Signup'
 const DESCRIPTION =
   'Batch compress JPG, PNG, WebP, GIF, and BMP images locally in your browser with quality control, optional max dimensions, before/after savings stats, and ZIP export. 100% private, zero uploads.'
 

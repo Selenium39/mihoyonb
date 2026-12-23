@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/photo-stamp')
 const ZH_URL = getPageUrl('/zh/photo-stamp')
 
-const TITLE = 'Add a Stamp to a Photo – Free Online Photo Stamp Tool'
+const TITLE = 'Add a Stamp to a Photo – Free Online Photo Stamp Tool, No Upload, No Signup'
 const DESCRIPTION =
   'Place a rubber stamp on any photo in your browser: pull in your stamp maker design or upload a transparent PNG, drag to position, and export a full-resolution JPG or PNG. No uploads, no signup.'
 

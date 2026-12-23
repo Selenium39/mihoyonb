@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/image-combine')
 const ZH_URL = getPageUrl('/zh/image-combine')
 
-const TITLE = 'Photo Collage Maker – Free Image Grid & Photo Grid Tool'
+const TITLE = 'Photo Collage Maker – Free Image Grid & Photo Grid Tool, No Upload, No Signup'
 const DESCRIPTION =
   'Combine multiple photos into one image with grid layouts. Drag to rearrange, add text or watermarks, then download PNG, JPEG or WebP — free, no upload.'
 

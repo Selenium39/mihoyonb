@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/image-crop')
 const ZH_URL = getPageUrl('/zh/image-crop')
 
-const TITLE = 'Free Online Image Cropper – Pixel-Exact Aspect Ratio Crop, Rotate & Flip'
+const TITLE = 'Free Online Image Cropper – Pixel-Exact Aspect Ratio Crop, Rotate & Flip, No Upload, No Signup'
 const DESCRIPTION =
   'Crop, rotate 90°, and flip images locally in your browser with freeform or pixel-exact aspect ratio presets (1:1, 4:3, 3:2, 16:9, 9:16, 3:4). Mobile touch-ready, live pixel dimensions, JPEG/PNG/WebP export, zero uploads.'
 

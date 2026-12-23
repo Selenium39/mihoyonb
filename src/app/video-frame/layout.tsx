@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/video-frame')
 const ZH_URL = getPageUrl('/zh/video-frame')
 
-const TITLE = 'Video Frame Extractor – Capture Frames from Video Online'
+const TITLE = 'Video Frame Extractor – Capture Frames from Video Online, Free, No Upload, No Signup'
 const DESCRIPTION =
   'Extract frames from any video in your browser. Step frame by frame, capture a still, or batch export frames at a set interval as a ZIP. Free, no upload.'
 

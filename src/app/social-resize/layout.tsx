@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/social-resize')
 const ZH_URL = getPageUrl('/zh/social-resize')
 
-const TITLE = 'Social Media Image Resizer – Instagram, X & YouTube Sizes'
+const TITLE = 'Social Media Image Resizer – Instagram, X & YouTube Sizes, Free, No Upload, No Signup'
 const DESCRIPTION =
   'Resize a photo for Instagram, X (Twitter), LinkedIn and YouTube in seconds. Crop or fit each size, then export PNG, JPEG or WebP — free, no uploads.'
 

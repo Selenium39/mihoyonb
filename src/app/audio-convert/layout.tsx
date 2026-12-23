@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/audio-convert')
 const ZH_URL = getPageUrl('/zh/audio-convert')
 
-const TITLE = 'Audio Converter – Convert MP3, WAV, OGG, M4A Online Free'
+const TITLE = 'Audio Converter – Convert MP3, WAV, OGG, M4A Online Free, No Upload, No Signup'
 const DESCRIPTION =
   'Convert MP3, WAV, OGG, WEBM, or M4A audio to MP3 (128/192/320 kbps) or lossless 16-bit WAV directly in your browser. Compare file size and duration before and after conversion with zero uploads.'
 

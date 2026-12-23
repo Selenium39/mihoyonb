@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/audio-trimmer')
 const ZH_URL = getPageUrl('/zh/audio-trimmer')
 
-const TITLE = 'Audio Trimmer – Trim & Cut Audio Online Free in Your Browser'
+const TITLE = 'Audio Trimmer – Trim & Cut Audio Online Free in Your Browser, No Upload, No Signup'
 const DESCRIPTION =
   'Trim audio online for free without uploading. Cut intros and outros, delete mistakes, mute sections, add fade-in/fade-out, and export WAV or MP3 directly in your browser.'
 

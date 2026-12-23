@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/triple-cover')
 const ZH_URL = getPageUrl('/zh/triple-cover')
 
-const TITLE = 'Triple Cover Maker – Split One Banner into 3 Seamless Profile Covers'
+const TITLE = 'Triple Cover Maker – Split One Banner into 3 Seamless Profile Covers, Free, No Upload, No Signup'
 const DESCRIPTION =
   'Turn one wide image into three seamless vertical covers for TikTok, Douyin, Instagram, Xiaohongshu, and Bilibili profile grids. Live 3-column guides, pan & zoom framing, 16:9 / 4:3 / 3:4 presets, PNG or JPEG export, and one-click ZIP — 100% browser-local.'
 

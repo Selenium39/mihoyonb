@@ -4,9 +4,9 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/audio-split')
 const ZH_URL = getPageUrl('/zh/audio-split')
 
-const TITLE = 'Audio Splitter – Split Audio into Parts Online Free'
+const TITLE = 'Audio Splitter – Split Audio into Parts Online Free, No Upload, No Signup'
 const DESCRIPTION =
-  'Split MP3, WAV, M4A, or OGG files online for free in your browser. Click the waveform to add split markers, divide into N equal parts or fixed chunks, preview each clip, and export all segments as a ZIP archive.'
+  'Split MP3, WAV, M4A, or OGG files online for free in your browser. Click the waveform to add split markers, divide into N equal parts or fixed chunks, preview each clip, and export all segments as a ZIP archive. Runs locally in your browser — no upload.'
 
 export const metadata: Metadata = {
   title: TITLE,

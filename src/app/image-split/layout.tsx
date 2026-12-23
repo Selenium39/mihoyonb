@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/image-split')
 const ZH_URL = getPageUrl('/zh/image-split')
 
-const TITLE = 'Long Image Splitter – Split an Image into Grid or 9-Grid Tiles'
+const TITLE = 'Long Image Splitter – Split an Image into Grid or 9-Grid Tiles, Free, No Upload, No Signup'
 const DESCRIPTION =
   'Split a long screenshot or photo into equal slices, a 3×3 Instagram grid, or any rows × columns up to 10×10. Free, no upload — export PNG, JPEG or WebP, or download every slice in one ZIP.'
 

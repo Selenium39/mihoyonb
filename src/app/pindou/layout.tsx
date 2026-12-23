@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/pindou')
 const ZH_URL = getPageUrl('/zh/pindou')
 
-const TITLE = 'Perler Bead Pattern Generator – Free Printable Blueprint'
+const TITLE = 'Perler Bead Pattern Generator – Free Printable Blueprint, No Upload, No Signup'
 const DESCRIPTION =
   'Turn any photo into a printable perler bead pattern in your browser. Free, no signup, no upload: 96-color chart, HD PNG blueprint and CSV shopping list.'
 

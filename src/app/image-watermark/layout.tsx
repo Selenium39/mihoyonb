@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/image-watermark')
 const ZH_URL = getPageUrl('/zh/image-watermark')
 
-const TITLE = 'Watermark Images Online – Batch Text & Logo Watermarks'
+const TITLE = 'Watermark Images Online – Batch Text & Logo Watermarks, Free, No Upload, No Signup'
 const DESCRIPTION =
   'Add text or logo watermarks to one image or a whole batch in your browser. Control position, opacity, size, rotation and tiling, preview live, then download every watermarked image in one ZIP. Free, no upload.'
 

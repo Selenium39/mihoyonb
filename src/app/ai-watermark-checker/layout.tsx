@@ -5,7 +5,7 @@ import { aiWatermarkStructuredData } from '@/app/zh/ai-watermark-checker/jsonld'
 const EN_URL = getPageUrl('/ai-watermark-checker')
 const ZH_URL = getPageUrl('/zh/ai-watermark-checker')
 
-const TITLE = 'AI Watermark Checker: Detect and Remove Hidden Characters'
+const TITLE = 'AI Watermark Checker — Detect & Remove Hidden Characters, Free, No Signup'
 const DESCRIPTION =
   'Check text for hidden AI watermark characters — zero-width spaces, U+202F narrow spaces, smart quotes — and remove them in your browser. Free, and nothing you paste is uploaded.'
 

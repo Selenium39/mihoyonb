@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/sensitive-words')
 const ZH_URL = getPageUrl('/zh/sensitive-words')
 
-const TITLE = 'Free Sensitive Word Checker – Scan Ad Copy for Risky Claims'
+const TITLE = 'Free Sensitive Word Checker – Scan Ad Copy for Risky Claims, No Upload, No Signup'
 const DESCRIPTION =
   'Scan ad copy, product pages and posts for absolute claims, banned words and compliance risks. Free, private and runs entirely in your browser.'
 

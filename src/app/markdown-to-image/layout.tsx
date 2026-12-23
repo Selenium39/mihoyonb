@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/markdown-to-image')
 const ZH_URL = getPageUrl('/zh/markdown-to-image')
 
-const TITLE = 'Markdown to Image Converter – Free Markdown to PNG'
+const TITLE = 'Markdown to Image Converter – Free Markdown to PNG, No Upload, No Signup'
 const DESCRIPTION =
   'Convert Markdown to a clean PNG image in your browser. Free markdown screenshot tool with live preview, custom themes and HD export — no signup, no upload.'
 

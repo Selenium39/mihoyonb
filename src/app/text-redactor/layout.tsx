@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/text-redactor')
 const ZH_URL = getPageUrl('/zh/text-redactor')
 
-const TITLE = 'Free Text Redactor – Redact PII Before Sharing Text with AI'
+const TITLE = 'Free Text Redactor – Redact PII Before Sharing Text with AI, No Upload, No Signup'
 const DESCRIPTION =
   'Redact names, phone numbers, emails, ID and card numbers, addresses and API keys from English or Chinese text before you paste it into an AI chat. Free, private, and it runs entirely in your browser.'
 

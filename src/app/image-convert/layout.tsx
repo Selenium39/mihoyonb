@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/image-convert')
 const ZH_URL = getPageUrl('/zh/image-convert')
 
-const TITLE = 'Free Online Image Format Converter – Convert JPG, PNG, WebP in Browser'
+const TITLE = 'Free Online Image Format Converter – Convert JPG, PNG, WebP in Browser, No Upload, No Signup'
 const DESCRIPTION =
   'Batch convert images between JPEG, PNG, and WebP right in your browser. Fill transparent PNG backgrounds with white, black, or custom colors when converting to JPEG, adjust quality, and export as ZIP. Zero uploads.'
 

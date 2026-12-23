@@ -5,7 +5,7 @@ import { hreflang } from '@/lib/i18n'
 const EN_URL = getPageUrl('/teleprompter')
 const ZH_URL = getPageUrl('/zh/teleprompter')
 
-const TITLE = 'Online Teleprompter – Free Browser Autocue with Mirror Mode'
+const TITLE = 'Online Teleprompter – Free Browser Autocue with Mirror Mode, No Upload, No Signup'
 const DESCRIPTION =
   'Free fullscreen online teleprompter with smooth frame-rate-independent auto-scroll and horizontal mirror mode for beam-splitter glass rigs. Paste script or import .txt, auto-saved locally with zero uploads.'
 

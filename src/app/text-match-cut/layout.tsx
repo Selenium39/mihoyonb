@@ -6,7 +6,7 @@ import { getTextMatchCutCopy } from '@/app/zh/text-match-cut/copy'
 const EN_URL = getPageUrl('/text-match-cut')
 const ZH_URL = getPageUrl('/zh/text-match-cut')
 
-const TITLE = 'Text Match Cut Generator – Free Newspaper Highlight Effect Video'
+const TITLE = 'Text Match Cut Generator – Free Newspaper Highlight Effect Video, No Upload, No Signup'
 const DESCRIPTION =
   'Free text match cut video generator: type a sentence, pick an anchor word, and export a 1080p MP4 with the word locked to the exact center of every cut. No watermark, no signup, no upload.'
 

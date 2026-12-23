@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/qr-code')
 const ZH_URL = getPageUrl('/zh/qr-code')
 
-const TITLE = 'QR Code Generator – Free Custom QR Code with Logo (PNG)'
+const TITLE = 'QR Code Generator – Free Custom QR Code with Logo (PNG), No Upload, No Signup'
 const DESCRIPTION =
   'Create a custom QR code for any link or text: pick colors, size and error correction, add a logo, download a high-res PNG. Free, no signup, no uploads.'
 

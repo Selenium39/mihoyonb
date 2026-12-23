@@ -5,7 +5,7 @@ import { screenshotStitchStructuredData } from '@/app/zh/screenshot-stitch/jsonl
 const EN_URL = getPageUrl('/screenshot-stitch')
 const ZH_URL = getPageUrl('/zh/screenshot-stitch')
 
-const TITLE = 'Screenshot Stitcher — Combine Screenshots into One Long Image'
+const TITLE = 'Screenshot Stitcher — Combine Screenshots into One Long Image, Free, No Upload, No Signup'
 const DESCRIPTION =
   'Stitch chat, page, and subtitle screenshots into one tall PNG. The repeated strip is measured from your frames, and a video can be sampled too. Free, in your browser, nothing uploaded.'
 

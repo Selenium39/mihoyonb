@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/subtitle-tools')
 const ZH_URL = getPageUrl('/zh/subtitle-tools')
 
-const TITLE = 'Subtitle Converter – Convert SRT to VTT, Shift & Merge'
+const TITLE = 'Subtitle Converter – Convert SRT to VTT, Shift & Merge, Free, No Upload, No Signup'
 const DESCRIPTION =
   'Convert SRT to VTT and back, shift subtitle timing, merge two subtitle files and fix overlapping timecodes in your browser. Free, no signup, nothing uploaded.'
 

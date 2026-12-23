@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/remove-silence')
 const ZH_URL = getPageUrl('/zh/remove-silence')
 
-const TITLE = 'Remove Silence from Audio Online – Free Browser Silence Remover'
+const TITLE = 'Remove Silence from Audio Online – Free Browser Silence Remover, No Upload, No Signup'
 const DESCRIPTION =
   'Automatically remove silence and long pauses from MP3, WAV, M4A, or OGG audio in your browser. Tune dB threshold, min silence duration, and padding with live preview. Free, zero uploads.'
 

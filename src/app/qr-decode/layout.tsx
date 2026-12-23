@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/qr-decode')
 const ZH_URL = getPageUrl('/zh/qr-decode')
 
-const TITLE = 'QR Code Decoder – Free Online QR Scanner from Image or Paste'
+const TITLE = 'QR Code Decoder – Free Online QR Scanner from Image or Paste, No Upload, No Signup'
 const DESCRIPTION =
   'Decode any QR code from an image, screenshot, or clipboard paste (Ctrl+V / ⌘V). Supports inverted colors and tilted phone photos, 100% locally in your browser with zero uploads.'
 

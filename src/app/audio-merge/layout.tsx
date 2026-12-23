@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/audio-merge')
 const ZH_URL = getPageUrl('/zh/audio-merge')
 
-const TITLE = 'Audio Merger – Combine & Join Audio Files Online Free'
+const TITLE = 'Audio Merger – Combine & Join Audio Files Online Free, No Upload, No Signup'
 const DESCRIPTION =
   'Merge multiple MP3, WAV, M4A, or OGG files online for free in your browser. Reorder tracks, add silence gaps or smooth equal-power crossfades, preview the waveform, and export WAV or MP3 with zero uploads.'
 

@@ -4,7 +4,7 @@ import { siteConfig, getPageUrl } from '@/config/site'
 const EN_URL = getPageUrl('/stamp-maker')
 const ZH_URL = getPageUrl('/zh/stamp-maker')
 
-const TITLE = 'Stamp Maker – Free Online Custom Stamp Generator (PNG/SVG/PDF)'
+const TITLE = 'Stamp Maker – Free Online Custom Stamp Generator (PNG/SVG/PDF), No Upload, No Signup'
 const DESCRIPTION =
   'Design custom rubber stamps, company seals and stamps online: curved text, classic borders, aging effect. Export PNG, JPG, SVG or print-ready PDF. Free, no signup, runs entirely in your browser.'
 

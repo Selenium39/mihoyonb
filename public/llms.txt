@@ -1,0 +1,36 @@
+# mihoyonb
+
+> Free browser-based tools for creators. Every tool runs 100% locally in your browser: no uploads, no signup, no account. Files never leave your device.
+
+## Image tools
+- [Photo Collage](https://mihoyonb.com/image-combine): combine photos into one image with grid layouts, free, no upload
+- [Screenshot Stitcher](https://mihoyonb.com/screenshot-stitch): combine screenshots into one long image, free, no upload
+- [Image Splitter](https://mihoyonb.com/image-split): split long images into equal slices or a 3×3 grid, free, no upload
+- [Triple Cover Maker](https://mihoyonb.com/triple-cover): split one wide image into 3 seamless cover panels with ZIP export, free, no upload
+- [Image Compressor](https://mihoyonb.com/image-compress): batch compress JPG, PNG, and WebP with quality control and ZIP export, free, no upload
+- [Image Converter](https://mihoyonb.com/image-convert): batch convert between JPEG, PNG, and WebP locally, free, no upload
+- [Image Cropper](https://mihoyonb.com/image-crop): crop photos with aspect presets, 90° rotation, and flip, free, no upload
+- [Image Watermark](https://mihoyonb.com/image-watermark): batch add text or logo watermarks and download as ZIP, free, no upload
+- [Social Media Resizer](https://mihoyonb.com/social-resize): resize one image for Instagram, X, LinkedIn, and YouTube in a click, free, no upload
+- [Perler Bead Pattern Generator](https://mihoyonb.com/pindou): printable bead blueprint from an image, free, no upload
+- [QR Code Generator](https://mihoyonb.com/qr-code): generate custom QR codes with logo, colors, and transparent PNG, free, no upload
+- [QR Code Decoder](https://mihoyonb.com/qr-decode): decode QR codes from uploaded images or clipboard screenshots, free, no upload
+- [Stamp Maker](https://mihoyonb.com/stamp-maker): design round, oval, or rectangular stamps with curved text & aging, free, no upload
+- [Photo Stamp](https://mihoyonb.com/photo-stamp): place stamps on photos with realistic ink blend at full resolution, free, no upload
+
+## Audio & video tools
+- [Remove Silence](https://mihoyonb.com/remove-silence): remove silent parts from audio in the browser, free, no upload
+- [Audio Trimmer](https://mihoyonb.com/audio-trimmer): trim, cut, mute, and add fade-in/out on the waveform, free, no upload
+- [Audio Merger](https://mihoyonb.com/audio-merge): join multiple audio clips with silence gaps or smooth crossfades, free, no upload
+- [Audio Splitter](https://mihoyonb.com/audio-split): split audio by markers, equal parts, or fixed chunks into ZIP, free, no upload
+- [Audio Converter](https://mihoyonb.com/audio-convert): convert MP3, WAV, OGG, WEBM, or M4A to MP3 or lossless WAV, free, no upload
+- [Video Frame Extractor](https://mihoyonb.com/video-frame): capture still frames from any video, one by one or in bulk, free, no upload
+- [Online Teleprompter](https://mihoyonb.com/teleprompter): fullscreen auto-scrolling teleprompter with mirror mode & local drafts, free, no upload
+- [Text Match Cut](https://mihoyonb.com/text-match-cut): newspaper highlight effect video generator, free, no upload
+
+## Text & utility tools
+- [Markdown to Image](https://mihoyonb.com/markdown-to-image): turn Markdown into shareable PNG cards with custom themes, free, no upload
+- [Subtitle Converter](https://mihoyonb.com/subtitle-tools): convert SRT/VTT, shift timing, merge, and clean up subtitles, free, no upload
+- [Sensitive Word Checker](https://mihoyonb.com/sensitive-words): scan ad copy for risky claims, free, no upload
+- [AI Watermark Checker](https://mihoyonb.com/ai-watermark-checker): detect and remove hidden characters in AI text, free, no signup
+- [Text Redactor](https://mihoyonb.com/text-redactor): swap names, phones, IDs, and API keys for placeholders before AI, free, no upload
