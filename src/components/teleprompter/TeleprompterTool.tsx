@@ -30,7 +30,7 @@ import { Slider } from '@/components/ui/slider'
 import { Label } from '@/components/ui/label'
 import { trackToolUse } from '@/lib/analytics'
 import type { Locale } from '@/lib/i18n'
-import { getTeleprompterCopy } from '@/app/teleprompter/copy'
+import { getTeleprompterCopy } from '@/app/(en)/teleprompter/copy'
 import {
   DEFAULT_SETTINGS,
   FONT_SIZE_MAX,

@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { Slider } from '@/components/ui/slider'
-import type { TeleprompterCopy } from '@/app/teleprompter/copy'
+import type { TeleprompterCopy } from '@/app/(en)/teleprompter/copy'
 import {
   COUNTDOWN_SECONDS,
   FONT_SIZE_MAX,

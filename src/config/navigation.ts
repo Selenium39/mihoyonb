@@ -31,7 +31,8 @@ import { localizedPath, type Locale } from '@/lib/i18n'
 /**
  * 全站工具与分类的唯一数据源（Single Source of Truth）。
  * 顶栏（桌面分组下拉 + 移动端菜单）、页脚、首页分区/搜索、分类落地页均由此派生。
- * 新增工具时只需在此追加一项，并同步 src/config/site.ts 与 src/app/sitemap.ts。
+ * 新增工具时只需在此追加一项，并同步 src/config/site.ts（分类页 SEO 文案）；
+ * sitemap.xml 由 src/lib/sitemap.ts 从本注册表派生，无需手改。
  */
 
 export type ToolCategoryKey = 'image' | 'video' | 'audio' | 'text'

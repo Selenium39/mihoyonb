@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
+import '../globals.css'
+import { SiteChrome, SiteHead, inter } from '@/components/SiteShell'
 import { getPageUrl, siteConfig } from '@/config/site'
+import { SHARED_SITE_METADATA } from '@/lib/site-metadata'
 
 const ZH_URL = getPageUrl('/zh')
 const EN_URL = siteConfig.domain
@@ -46,8 +49,20 @@ export const metadata: Metadata = {
     creator: siteConfig.author.twitter,
     images: [siteConfig.logo.ogZh],
   },
+  ...SHARED_SITE_METADATA,
 }
 
-export default function ZhLayout({ children }: { children: React.ReactNode }) {
-  return children
+/**
+ * 中文根布局：/zh 前缀下所有页面，静态输出 `<html lang="zh-CN">`。
+ * 与英文根布局 src/app/(en)/layout.tsx 平级（无公共父布局），共用 SiteShell 外壳。
+ */
+export default function ZhRootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="zh-CN">
+      <SiteHead />
+      <body className={inter.className}>
+        <SiteChrome>{children}</SiteChrome>
+      </body>
+    </html>
+  )
 }

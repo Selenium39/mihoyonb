@@ -5,7 +5,7 @@ import { ToolCard } from '@/components/ToolCard'
 import { getNavGroup, getNavGroups, type ToolCategoryKey } from '@/config/navigation'
 import { getPageUrl } from '@/config/site'
 import { localizedPath, type Locale } from '@/lib/i18n'
-import { CATEGORY_COPY, CATEGORY_UI_COPY } from '@/app/tools/copy'
+import { CATEGORY_COPY, CATEGORY_UI_COPY } from '@/app/(en)/tools/copy'
 
 interface CategoryLandingPageProps {
   category: ToolCategoryKey
