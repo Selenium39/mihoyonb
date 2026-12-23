@@ -12,7 +12,9 @@ import { join, relative, sep } from 'node:path'
 
 const OUT_DIR = process.argv[2] ?? 'out'
 const DOMAIN = 'https://mihoyonb.com'
-const SKIP_ROUTES = new Set(['/404', '/500'])
+// /404-shell 是 404 外壳模板页：postbuild 复制成 out/404.html 后即删除，
+// 即便残留（未跑 postbuild）也不参与 SEO 校验，避免误报缺页
+const SKIP_ROUTES = new Set(['/404', '/500', '/404-shell'])
 
 const failures = []
 const fail = (message) => failures.push(message)

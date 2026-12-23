@@ -5,9 +5,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/postbuild-404.mjs",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "verify:seo": "node scripts/verify-seo.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
